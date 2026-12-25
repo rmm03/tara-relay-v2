@@ -15,6 +15,14 @@ export function mapStorageFailure(error: { status?: number; statusCode?: string 
   return code === 429 ? 'RATE_LIMITED' : 'UNKNOWN'
 }
 
+/** Removes files by full name, in batches the storage service accepts. */
+export async function removeFiles(client: SupabaseClient, names: string[]) {
+  for (let i = 0; i < names.length; i += 100) {
+    const { error } = await client.storage.from(BUCKET).remove(names.slice(i, i + 100))
+    if (error) throw new AppError(mapStorageFailure(error))
+  }
+}
+
 /** Files of one trip's album. Always fetched with the member's own token: no public or signed links exist to leak. */
 export function photoFiles(client: SupabaseClient, tripId: Id) {
   const bucket = client.storage.from(BUCKET)

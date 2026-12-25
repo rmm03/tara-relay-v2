@@ -54,7 +54,7 @@ To restore, create an empty project, apply the migrations, then load the file in
 | --- | --- |
 | Latest position | Sharing stops or expires. Hidden at once, then deleted from disk by a job every 10 minutes (migration `..700_maintenance`). |
 | Trips, chat, wallet, photos | No automatic deletion |
-| Accounts | Deleted by hand. The app has no delete-account button yet. |
+| Accounts | The person deletes theirs under **My trips** (needs migration `..800_delete_account`). Shared expenses stay without the name. Backups made earlier still hold the person's data until you delete them. |
 
 ## If something leaks
 

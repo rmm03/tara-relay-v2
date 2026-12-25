@@ -28,4 +28,6 @@ export interface Account {
   listTrips(): Promise<TripSummary[]>
   createTrip(trip: NewTrip, requestId: Id): Promise<Id>
   joinTrip(code: string): Promise<Id>
+  /** Permanently deletes the signed-in person and their photos, then signs out. Safe to retry. */
+  deleteAccount(): Promise<void>
 }

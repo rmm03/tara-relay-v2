@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { Account } from '@/application/account'
 import { AppError, isErrorCode } from '@/application/errors'
 import { mapFailure, rpc } from './client'
+import { removeFiles } from './photo-files'
 
 const joinResult = z.union([z.object({ tripId: z.string() }), z.object({ error: z.string() })])
 const summaries = z.array(z.object({ id: z.string(), name: z.string(), origin: z.string(), destination: z.string(), status: z.enum(['planning', 'active', 'ended']) }))
@@ -53,6 +54,11 @@ export function createAccount(client: SupabaseClient): Account {
       const result = joinResult.parse(await rpc(client, 'join_trip', { p_code: code }))
       if ('tripId' in result) return result.tripId
       throw new AppError(isErrorCode(result.error) ? result.error : 'UNKNOWN')
+    },
+    async deleteAccount() {
+      await removeFiles(client, z.array(z.string()).parse(await rpc(client, 'account_files', {})))
+      await rpc(client, 'delete_account', {})
+      await client.auth.signOut({ scope: 'local' })
     },
   }
 }
