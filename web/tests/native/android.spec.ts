@@ -105,13 +105,19 @@ test('location keeps reaching the trip while the phone is locked, and stops when
   await shot('notification')
   await sh('cmd statusbar collapse')
 
-  // Opening the app again finds the service still sharing, and can stop it.
-  await sh(`am start -n ${APP}/.MainActivity`)
-  page = await (await device.webView({ pkg: APP })).page()
-  await button('Trip settings').click()
-  await button(/Location sharing/).click()
-  await expect(button('Stop sharing')).toBeVisible()
-  await expect(page.getByText('This device is not sending updates')).toBeHidden()
+  // Opening the app again finds the service still sharing, every time, and can stop it.
+  for (let opening = 1; opening <= 4; opening++) {
+    if (opening > 1) await sh(`su 0 kill -9 ${await pid(APP)}`)
+    await expect(async () => {
+      await sh(`am start -n ${APP}/.MainActivity`)
+      page = await (await device.webView({ pkg: APP }, { timeout: 15_000 })).page()
+      await button('Trip settings').click({ timeout: 15_000 })
+    }).toPass({ timeout: 90_000 })
+    await button(/Location sharing/).click()
+    await expect(button('Stop sharing')).toBeVisible()
+    await expect(page.getByText('This device is not sending updates')).toBeHidden()
+    expect(await pid(SERVICE)).toBe(service)
+  }
   await shot('reconnected')
   await button('Stop sharing').click()
   await expect.poll(async () => (await snapshot()).positions).toEqual([])

@@ -147,8 +147,11 @@ export interface PublisherEvents {
 export interface SharingService {
   /** `token` can only publish for this session. Returns how to stop. */
   start(grant: { sessionId: Id; token: string; hours: number }, events: PublisherEvents): () => void
-  /** Reconnects to a service still publishing for this session. Null when there is none. */
-  resume(sessionId: Id, events: PublisherEvents): Promise<(() => void) | null>
+  /**
+   * Listens for a service still publishing for this session, for as long as it takes: a busy phone answers late.
+   * `onFound` runs once, before its first event. Returns how to stop, whether or not one was found.
+   */
+  resume(sessionId: Id, events: PublisherEvents, onFound: () => void): () => void
 }
 
 /** Port for the device's positioning. Web today; a native adapter can replace it. */
