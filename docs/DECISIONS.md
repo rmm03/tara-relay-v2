@@ -18,7 +18,7 @@ Newest first. Each entry says what would change it.
    | Zustand, TanStack Query | `TripSession` with React's `useSyncExternalStore` covers shared and server state |
    | shadcn/ui | Five small components on native elements do the job. `<dialog>` already handles focus and Escape. |
    | Framer Motion | The only animation is one CSS rule |
-   | LiveKit, Firebase, OpenAI, Capacitor | Their milestones (M7, M8) have not started |
+   | LiveKit, Firebase, OpenAI | Their milestone (M7) has not started |
 
 9. **TypeScript 6.0 and ESLint 9.** `typescript-eslint` does not support TypeScript 7 yet, and the Next.js lint preset was kept on ESLint 9 for the same caution.
 10. **SOS carries no coordinates.** People who share location are already on the map. The dialog tells everyone else to say where they are.
@@ -28,6 +28,7 @@ Newest first. Each entry says what would change it.
 13. **Recaps are not stored.** They are built on the device and sent from there, so there is no public page to protect or take down. People can include only their own photos.
 14. **Places come from Mapbox, on request only.** The token was already there, and test searches around Baguio, Rosario and Sison returned real places. A search around the person sends a position rounded to about 100 m. Mapbox allows only temporary use of results, so a stop keeps just the name the person saves, without coordinates.
 15. **Directions open in Google Maps.** The app shows the convoy; it is not turn-by-turn navigation.
+16. **The phone apps wrap the web app with Capacitor.** One codebase serves all three platforms, and only location and two network requests are native. The app is bundled, not loaded from the site, so it opens offline.
 
 ## Phases and milestones
 

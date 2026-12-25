@@ -17,6 +17,7 @@ import { useAction } from '@/hooks/use-action'
 import { formatCash, formatDay } from '@/lib/format'
 import { saveFuel, useFuel } from './use-fuel'
 import { useSaveOffline } from './use-save-offline'
+import { pagePath } from '@/config/platform'
 
 const ACTIVITY: Partial<Record<PlaceKind, string>> = { fuel: 'Refuel', food: 'Meal', coffee: 'Coffee break', repair: 'Car repair' }
 
@@ -53,7 +54,7 @@ export function Itinerary() {
           <Row icon={Calculator} tone="green" title="Fuel & toll estimate" detail={estimate ? `${formatCash(estimate.cost)} per vehicle · ${estimate.liters.toFixed(1)} L` : 'Enter a fuel efficiency above zero'} onClick={() => setFuelOpen(true)} />
           <Row icon={Download} title="Save offline" detail={offline.label} onClick={offline.save} />
           <ErrorText>{offline.error?.message}</ErrorText>
-          <a href="/saved" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-text">Open saved itinerary</a>
+          <a href={pagePath('/saved')} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-text">Open saved itinerary</a>
         </Card>
       </Stack>
       {editing && <StopForm {...editing} onClose={() => setEditing(null)} />}

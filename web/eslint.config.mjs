@@ -28,5 +28,5 @@ export default defineConfig([
     ['react', 'react-dom', '@/features/*', '@/components/*'],
     'Infrastructure implements application ports and must not know about the UI.',
   ),
-  globalIgnores(['.next*/**', 'next-env.d.ts', 'public/**', 'playwright-report/**', 'test-results/**', 'coverage/**']),
+  globalIgnores(['.next*/**', 'out/**', 'ios/**', 'android/**', 'next-env.d.ts', 'public/**', 'playwright-report/**', 'test-results/**', 'coverage/**']),
 ])

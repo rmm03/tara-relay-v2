@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
+    "build:native": "NEXT_PUBLIC_NATIVE=1 next build && cap sync",
     "start": "next start --port 3000",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
@@ -21,6 +22,10 @@
     "db:stop": "supabase stop"
   },
   "dependencies": {
+    "@capacitor-community/background-geolocation": "2.0.1",
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1",
     "@supabase/supabase-js": "2.121.0",
     "lucide-react": "1.96.0",
     "mapbox-gl": "3.37.1",
@@ -32,6 +37,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@capacitor/cli": "9.2.1",
     "@electric-sql/pglite": "0.6.4",
     "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",

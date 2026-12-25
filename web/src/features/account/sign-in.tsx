@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { ErrorText, Field } from '@/components/ui/fields'
 import { useAction } from '@/hooks/use-action'
 import { AccountPage } from './account-page'
+import { pagePath } from '@/config/platform'
 
 export function SignIn({ account, invited }: { account: Account; invited: boolean }) {
   const [email, setEmail] = useState('')
@@ -32,7 +33,7 @@ export function SignIn({ account, invited }: { account: Account; invited: boolea
         <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
         <ErrorText>{error?.message}</ErrorText>
         <Button type="submit" disabled={pending}>{pending ? 'Sending…' : 'Email me a code'}</Button>
-        <a href="/demo" className="flex min-h-11 items-center justify-center font-semibold text-brand-text">Try the demo without signing in</a>
+        <a href={pagePath('/demo')} className="flex min-h-11 items-center justify-center font-semibold text-brand-text">Try the demo without signing in</a>
       </form>
     </AccountPage>
   )

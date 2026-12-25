@@ -3,7 +3,7 @@ import { AppError, isErrorCode, type ErrorCode } from '@/application/errors'
 
 const TIMEOUT_MS = 12_000
 
-export const createSupabase = (url: string, key: string): SupabaseClient => createClient(url, key)
+export const createSupabase = (url: string, key: string, customFetch?: typeof fetch): SupabaseClient => createClient(url, key, customFetch && { global: { fetch: customFetch } })
 
 interface Failure {
   message: string
