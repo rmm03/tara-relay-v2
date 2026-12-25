@@ -1,14 +1,11 @@
 import { AppError, toAppError } from './errors'
-import type { LocationReading, LocationSource, PublisherStatus } from './trip-session'
+import type { LocationReading, LocationSource, PublisherEvents } from './trip-session'
 import { DEFAULT_TRACKING_POLICY, publishIntervalMs, type TrackingPolicy } from '@/domain/tracking'
 
-interface Options {
+interface Options extends PublisherEvents {
   source: LocationSource
   /** Sends one reading. Rejects with AppError. */
   publish: (reading: LocationReading, seq: number) => Promise<void>
-  onStatus: (status: PublisherStatus) => void
-  /** The server ended the session, so publishing has stopped for good. */
-  onEnded: () => void
   now: () => number
   policy?: TrackingPolicy
 }
