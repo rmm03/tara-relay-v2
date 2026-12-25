@@ -13,7 +13,7 @@ process.env.TEST_SUPABASE_KEY = status.PUBLISHABLE_KEY
 process.env.TEST_MAIL_URL = status.MAILPIT_URL ?? status.INBUCKET_URL
 
 const PORT = 3200
-const env = { NEXT_DIST_DIR: '.next-live', NEXT_PUBLIC_APP_MODE: 'live', NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY ?? '', NEXT_PUBLIC_MAPBOX_TOKEN: process.env.TEST_MAPBOX_TOKEN ?? '' }
+const env = { NEXT_DIST_DIR: '.next-live', NEXT_PUBLIC_APP_MODE: 'live', NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY ?? '', NEXT_PUBLIC_MAPBOX_TOKEN: process.env.TEST_MAPBOX_TOKEN ?? '', NEXT_PUBLIC_LIVEKIT_URL: process.env.TEST_LIVEKIT_URL ?? '' }
 
 export default defineConfig({
   testDir: 'tests/e2e/live',
@@ -21,6 +21,6 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 12_000 },
   reporter: process.env.CI ? 'github' : 'list',
-  use: { ...devices['Pixel 7'], baseURL: `http://127.0.0.1:${PORT}`, trace: 'retain-on-failure' },
+  use: { ...devices['Pixel 7'], baseURL: `http://127.0.0.1:${PORT}`, trace: 'retain-on-failure', launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] } },
   webServer: { command: `pnpm exec next build && pnpm exec next start -p ${PORT}`, env, url: `http://127.0.0.1:${PORT}`, reuseExistingServer: false, timeout: 120_000 },
 })

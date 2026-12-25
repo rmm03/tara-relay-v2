@@ -26,7 +26,7 @@ function takeInviteCode(): string {
   return code
 }
 
-export function LiveApp({ url, publishableKey, mapboxToken }: { url: string; publishableKey: string; mapboxToken: string | null }) {
+export function LiveApp({ url, publishableKey, mapboxToken, voiceUrl }: { url: string; publishableKey: string; mapboxToken: string | null; voiceUrl: string | null }) {
   const client = useMemo(() => createSupabase(url, publishableKey, IS_NATIVE ? nativeFetch : undefined), [url, publishableKey])
   const service = useMemo(() => createSharingService({ url, key: publishableKey }), [url, publishableKey])
   const account = useMemo(() => createAccount(client), [client])
@@ -71,7 +71,7 @@ export function LiveApp({ url, publishableKey, mapboxToken }: { url: string; pub
   if (userId === undefined) return <AccountPage title="Opening TaraRelay…" />
   if (userId === null) return <SignIn account={account} invited={Boolean(invite.code)} />
   if (!tripId || invite.code) return <Trips key={invite.opened} account={account} inviteCode={invite.code} onOpen={openTrip} onSignOut={signOut} />
-  return <LiveTrip key={tripId} open={() => openLiveSession(client, tripId, sharingLocation, service)} mapboxToken={mapboxToken} onExit={() => openTrip(null)} />
+  return <LiveTrip key={tripId} open={() => openLiveSession(client, tripId, sharingLocation, service, voiceUrl)} mapboxToken={mapboxToken} onExit={() => openTrip(null)} />
 }
 
 function LiveTrip({ open, mapboxToken, onExit }: { open: () => TripSession; mapboxToken: string | null; onExit: () => void }) {

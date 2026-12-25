@@ -27,6 +27,7 @@
     "@capacitor/core": "9.2.1",
     "@capacitor/ios": "9.2.1",
     "@supabase/supabase-js": "2.121.0",
+    "livekit-client": "2.26.3",
     "lucide-react": "1.96.0",
     "mapbox-gl": "3.37.1",
     "next": "16.5.3",

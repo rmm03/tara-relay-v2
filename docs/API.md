@@ -22,6 +22,7 @@ The app calls PostgreSQL functions through Supabase (`POST /rest/v1/rpc/<name>`)
 | `create_publish_token(session)` | Session's driver | A token for the Android service, shown once. A new one replaces it. |
 | `publish_with_token` | Anyone holding the token, with no sign-in | As `publish_position`, for that session only. Takes the reading's age, not its time. Fails once sharing ends. |
 | `stop_sharing` | Member | Clears your marker |
+| `voice_token` | Member, trip not ended | A LiveKit pass for the trip's current radio room, valid 5 minutes to connect |
 | `send_message`, `ack_alert` | Member | Alerts composed over a minute ago are refused |
 | `save_stop`, `remove_stop`, `save_packing_item`, `remove_packing_item` | Member | Saves return the new revision |
 | `create_poll`, `cast_vote` | Member | One vote each, changeable |

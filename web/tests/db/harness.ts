@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { PGlite } from '@electric-sql/pglite'
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 
 /** The parts of a Supabase project the migrations rely on. */
 const SUPABASE_STUB = `
@@ -23,12 +24,14 @@ const SUPABASE_STUB = `
   create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets (id), name text, owner_id text, unique (bucket_id, name));
   alter table storage.objects enable row level security;
   grant all on storage.objects to anon, authenticated;
+  create schema extensions; create extension pgcrypto schema extensions;
+  create schema vault; create table vault.decrypted_secrets (name text, decrypted_secret text);
 `
 
 export type Row = Record<string, unknown>
 
 export async function createDatabase() {
-  const db = await PGlite.create()
+  const db = await PGlite.create({ extensions: { pgcrypto } })
   await db.exec(SUPABASE_STUB)
   const dir = new URL('../../supabase/migrations/', import.meta.url)
   for (const file of readdirSync(dir).sort()) await db.exec(readFileSync(new URL(file, dir), 'utf8'))

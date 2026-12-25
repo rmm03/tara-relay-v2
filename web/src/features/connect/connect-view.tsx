@@ -1,15 +1,17 @@
 'use client'
 
-import { Bot, Check, Headphones, Send, ShieldAlert, UserRoundPlus, Zap } from 'lucide-react'
+import { Bot, Check, Send, ShieldAlert, UserRoundPlus, Zap } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, Columns, Empty, Page, Row, Stack } from '@/components/ui/card'
+import { ErrorText } from '@/components/ui/fields'
 import type { Message } from '@/domain/trip'
 import { useTrip } from '@/features/session/trip-context'
 import { useAction } from '@/hooks/use-action'
 import { cn } from '@/lib/cn'
 import { ALERTS } from './alert-kinds'
 import { TalkButton } from './talk-button'
+import { useRadio } from './use-radio'
 
 export function ConnectView() {
   const { open, session, state } = useTrip()
@@ -19,14 +21,13 @@ export function ConnectView() {
       <Columns>
         <Stack>
           <Card title="Convoy radio">
-            <p className="mb-3 text-sm text-muted">{demo ? 'Demo channel. No audio is recorded or sent.' : 'Voice needs a server this app does not have yet. Use alerts or chat.'}</p>
+            <RadioStatus demo={demo} />
             {state.trip.status !== 'ended' && (
               <div className="mb-1 flex gap-3">
                 <TalkButton className="flex-1" />
                 <Button variant="soft" onClick={() => open('alerts')}><Zap size={19} aria-hidden />Alerts</Button>
               </div>
             )}
-            <Row icon={Headphones} title="Hands-free mode" detail="Not available yet. It depends on convoy radio." end={<span className="text-sm text-muted">Off</span>} />
           </Card>
           <Card>
             <Row icon={Bot} title="Ask Takumi" detail="Answers from your trip data" onClick={() => open('takumi')} />
@@ -36,6 +37,23 @@ export function ConnectView() {
         <Chat />
       </Columns>
     </Page>
+  )
+}
+
+function RadioStatus({ demo }: { demo: boolean }) {
+  const { nameOf } = useTrip()
+  const { radio, view } = useRadio()
+  const text = demo ? 'Demo channel. No audio is recorded or sent.'
+    : !radio ? 'Voice is not set up for this app yet. Use alerts or chat.'
+      : view.status === 'off' ? 'Talk with everyone on this trip who has joined. Nothing is recorded. Your microphone is on only while you hold the button.'
+        : view.talkers.length > 0 ? `${view.talkers.map(nameOf).join(', ')} talking`
+          : view.status === 'on' ? 'You are on the radio. Keep the app open to hear others.' : 'Connecting to the radio…'
+  return (
+    <div className="mb-3">
+      <p role="status" className="text-sm text-muted">{text}</p>
+      <ErrorText>{view.error?.message}</ErrorText>
+      {radio && view.status !== 'off' && <Button variant="text" onClick={() => radio.leave()}>Leave radio</Button>}
+    </div>
   )
 }
 

@@ -26,7 +26,7 @@ jobs:
           - { name: static, run: pnpm lint && pnpm typecheck }
           - { name: unit-and-database, run: pnpm test }
           - { name: demo-browser, run: pnpm exec playwright install --with-deps chromium && pnpm test:e2e }
-          - { name: live-browser, run: pnpm exec playwright install --with-deps chromium && pnpm db:start && pnpm test:e2e:live }
+          - { name: live-browser, run: pnpm exec playwright install --with-deps chromium && pnpm db:start && sh tests/start-livekit.sh && TEST_LIVEKIT_URL=ws://127.0.0.1:7880 pnpm test:e2e:live }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -35,4 +35,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
       - run: pnpm install --frozen-lockfile
+      # Linux may otherwise lend the local Supabase ports to another program first.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: ${{ matrix.run }}

@@ -4,6 +4,7 @@ import { startLocationPublisher } from '@/application/location-publisher'
 import { MAX_PHOTOS_EACH, type LocationReading, type LocationSource, type PublisherEvents, type PublisherStatus, type SharingService, type TripSession, type TripState, type TripView } from '@/application/trip-session'
 import { supersedes } from '@/domain/tracking'
 import type { Id, PositionFix } from '@/domain/trip'
+import { createRadio } from '@/infrastructure/livekit/radio'
 import { rpc } from './client'
 import { photoFiles } from './photo-files'
 import { parseSnapshot } from './snapshot'
@@ -15,7 +16,7 @@ const POLL_MS = 20_000
 
 const NOTHING: TripView = { state: null, connection: 'connecting', accessLost: false, lastSyncedAt: null }
 
-export function openLiveSession(client: SupabaseClient, tripId: Id, source: LocationSource, service: SharingService | null = null): TripSession {
+export function openLiveSession(client: SupabaseClient, tripId: Id, source: LocationSource, service: SharingService | null, voiceUrl: string | null): TripSession {
   let view = NOTHING
   let clockOffset = 0
   let closed = false
@@ -29,6 +30,7 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
   const listeners = new Set<() => void>()
   const files = photoFiles(client, tripId)
   const now = () => Date.now() + clockOffset
+  const radio = voiceUrl ? createRadio({ url: voiceUrl, getToken: async () => String(await rpc(client, 'voice_token', { p_trip_id: tripId })) }) : undefined
 
   const set = (next: Partial<TripView>) => {
     if (closed) return
@@ -53,11 +55,14 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
       files.keepOnly(new Set(snapshot?.state.photos.map((p) => p.id)))
       if (!snapshot) {
         stopPublisher()
+        radio?.leave()
         return set({ state: null, accessLost: true, connection: 'online' })
       }
       // Half the round trip approximates when the server read its clock.
       clockOffset = snapshot.serverNow - (sentAt + Date.now()) / 2
       const { state } = snapshot
+      if (state.trip.status === 'ended') radio?.leave()
+      else if (someoneLeft(view.state, state)) radio?.changeRoom()
       set({ state: { ...state, positions: keepNewest(state, view.state) }, connection: 'online', accessLost: false, lastSyncedAt: snapshot.serverNow })
       resumeSharing(state)
     } catch (error) {
@@ -167,10 +172,12 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
       return () => listeners.delete(listener)
     },
     now,
+    radio,
     getPublisherStatus: () => publisher?.status ?? null,
     close() {
       closed = true
       stopPublisher()
+      radio?.leave()
       clearInterval(poll)
       if (scheduled) clearTimeout(scheduled)
       window.removeEventListener('online', refreshSoon)
@@ -236,6 +243,9 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
     },
   }
 }
+
+const someoneLeft = (before: TripState | null, after: TripState) =>
+  before?.members.some((m) => m.active && !after.members.some((n) => n.id === m.id && n.active)) ?? false
 
 /** Snapshots can overlap; never let an older sample move a marker backwards. Vehicles missing from `next` stopped sharing. */
 function keepNewest(next: TripState, previous: TripState | null): Record<Id, PositionFix> {

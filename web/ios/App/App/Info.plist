@@ -28,6 +28,8 @@
 	<string>Shows your vehicle to the people on your trip, only after you choose to share.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Keeps your vehicle on your trip’s map while your phone is locked, until you stop sharing.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Lets people on your trip hear you, only while you hold the talk button.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

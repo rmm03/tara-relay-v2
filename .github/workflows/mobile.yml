@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: pnpm install --frozen-lockfile
+      # Linux may otherwise lend the local Supabase ports to another program first.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: pnpm db:start
       - name: Build the app against the local Supabase
         run: |
