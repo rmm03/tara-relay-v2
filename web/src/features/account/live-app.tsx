@@ -29,23 +29,35 @@ export function LiveApp({ url, publishableKey, mapboxToken }: { url: string; pub
   const account = useMemo(() => createAccount(client), [client])
   const [userId, setUserId] = useState<Id | null | undefined>(undefined)
   const [tripId, setTripId] = useState<Id | null>(() => localStorage.getItem(LAST_TRIP))
-  const [inviteCode] = useState(takeInviteCode)
-  const [invite, setInvite] = useState(inviteCode)
+  // `opened` counts links, so opening the same one again shows the dialog again.
+  const [invite, setInvite] = useState(() => ({ code: takeInviteCode(), opened: 0 }))
 
   const openTrip = useCallback((id: Id | null) => {
     if (id) localStorage.setItem(LAST_TRIP, id)
     else localStorage.removeItem(LAST_TRIP)
-    setInvite('')
+    setInvite((i) => ({ ...i, code: '' }))
     setTripId(id)
+  }, [])
+
+  // A link opened in a tab already showing the app only changes the hash.
+  useEffect(() => {
+    const onHashChange = () => {
+      const code = takeInviteCode()
+      if (code) setInvite((i) => ({ code, opened: i.opened + 1 }))
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
   useEffect(() => account.onUserChange((id) => {
     setUserId(id)
     if (id !== null) return
     // Signed out, here or in another tab: leave nothing of the trip on this device.
-    openTrip(null)
+    // An invite stays: a new member opens the link signed out, then signs in.
+    localStorage.removeItem(LAST_TRIP)
+    setTripId(null)
     void clearItinerary().catch(() => {})
-  }), [account, openTrip])
+  }), [account])
 
   const signOut = async () => {
     // End sharing first; afterwards this device has no right to.
@@ -54,8 +66,8 @@ export function LiveApp({ url, publishableKey, mapboxToken }: { url: string; pub
   }
 
   if (userId === undefined) return <AccountPage title="Opening TaraRelay…" />
-  if (userId === null) return <SignIn account={account} invited={Boolean(inviteCode)} />
-  if (!tripId || invite) return <Trips account={account} inviteCode={invite} onOpen={openTrip} onSignOut={signOut} />
+  if (userId === null) return <SignIn account={account} invited={Boolean(invite.code)} />
+  if (!tripId || invite.code) return <Trips key={invite.opened} account={account} inviteCode={invite.code} onOpen={openTrip} onSignOut={signOut} />
   return <LiveTrip key={tripId} open={() => openLiveSession(client, tripId, browserLocation)} mapboxToken={mapboxToken} onExit={() => openTrip(null)} />
 }
 

@@ -78,7 +78,6 @@ export async function invite({ page, tab }: Person): Promise<string> {
 
 export async function join({ page }: Person, code: string) {
   await page.goto(`/#join=${code}`)
-  await page.reload() // a hash-only change does not restart the app
   await page.getByRole('dialog', { name: 'Join trip' }).getByRole('button', { name: 'Join trip' }).click()
 }
 

@@ -28,7 +28,7 @@
 | `pnpm lint`, `pnpm typecheck` | Clean |
 | `pnpm test` | 120 tests, 42 of them on the database |
 | `pnpm test:e2e` | 59 tests at 320×600, 360×720, 390×844, 430×932 and 1280×800 |
-| `pnpm test:e2e:live` | 3 tests with up to three separately signed-in people |
+| `pnpm test:e2e:live` | 5 tests with up to three separately signed-in people |
 
 The live tests cover joining, outsider access, edit conflicts, settlement, removal while connected, live speeds and gaps, denied permission, acknowledgement, signal loss, a failed offline SOS, stop sharing and end trip.
 
@@ -37,6 +37,7 @@ The live tests cover joining, outsider access, edit conflicts, settlement, remov
 - Two drivers starting to share at the same moment deadlocked.
 - A double-tapped alert could report an error although it was stored.
 - A car label covered SOS on the smallest screen.
+- An invite link was lost when a new member had to sign up first. GitHub Actions exposed this.
 
 **Not verified.**
 - Mapbox drawing, geocoding and directions. Only the response handling is tested, with sample data.

@@ -11,6 +11,8 @@ const forbid = (files, group, message) => ({
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
+  // Checked here rather than by TypeScript, which would also reject files Next.js generates.
+  { rules: { '@typescript-eslint/no-unused-vars': 'error' } },
   forbid(
     ['src/domain/**'],
     ['react', 'react-dom', 'next', 'next/*', '@supabase/*', 'mapbox-gl', '@/application/*', '@/infrastructure/*', '@/features/*', '@/components/*', '@/config/*'],

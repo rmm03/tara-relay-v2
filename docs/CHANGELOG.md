@@ -11,5 +11,9 @@
 - One vote per person, stops with dates, expenses split among chosen people, and settlement that needs confirmation.
 - The sample GCash and Maya QR codes are gone. People record payments made elsewhere.
 
+### Fixed
+- An invite link keeps its code while a new member signs up, and works in a tab that already has the app open.
+- `pnpm build` no longer fails after `pnpm dev` has run.
+
 ### Unchanged
 - The prototype in `dist/`.
