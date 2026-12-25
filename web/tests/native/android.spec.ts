@@ -34,6 +34,7 @@ test('location keeps reaching the trip while the phone is locked, and stops when
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Map' }).click()
   await button('Add my vehicle').click()
   await page.getByLabel('Model').fill('Xpander')
+  await expect.poll(() => page.locator('dialog img').evaluateAll((images: HTMLImageElement[]) => images.length > 0 && images.every((i) => i.naturalWidth > 0))).toBe(true)
   await button('Save vehicle').click()
   await button('Trip settings').click()
   await button(/Location sharing/).click()
