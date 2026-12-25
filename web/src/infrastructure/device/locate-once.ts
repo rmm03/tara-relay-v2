@@ -1,10 +1,10 @@
 import { AppError } from '@/application/errors'
 import type { LocationSource } from '@/application/trip-session'
 import type { LatLng } from '@/domain/trip'
-import { browserLocation } from './browser-location'
+import { lookupLocation } from './location'
 
 /** One reading, then stops watching. Unrelated to sharing with the trip. */
-export function locateOnce(source: LocationSource = browserLocation): Promise<LatLng> {
+export function locateOnce(source: LocationSource = lookupLocation): Promise<LatLng> {
   return new Promise((resolve, reject) => {
     let stop: (() => void) | null = null
     let done = false

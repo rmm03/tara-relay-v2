@@ -30,7 +30,8 @@ Leader and sweeper are driving roles on `vehicles` and give no extra access.
 | `..550_photos` | `photos` | Files are in the private `trip-photos` bucket as `<trip>/<photo>.jpg` |
 | `..600_sync` | None | Snapshot function and realtime hints |
 | `..700_maintenance` | None | Cleanup jobs, run by `pg_cron` |
-| `..800_delete_account` | None | A null `trip_members.user_id` means the account was deleted. **Not applied to the hosted project yet.** |
+| `..800_delete_account` | None | A null `trip_members.user_id` means the account was deleted. |
+| `..850_publish_token` | `private.publish_tokens` | Digest of the one token the Android service may publish with, per sharing session. |
 
 Trip-owned rows use composite foreign keys such as `(trip_id, member_id)`, so a row cannot point into another trip.
 

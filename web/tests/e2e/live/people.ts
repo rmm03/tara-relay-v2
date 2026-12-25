@@ -13,7 +13,7 @@ export interface Person {
   drive: (at: { lat: number; lng: number; speed: number }) => Promise<void>
 }
 
-async function readCode(email: string): Promise<string> {
+export async function readCode(email: string): Promise<string> {
   let code = ''
   await expect.poll(async () => {
     const response = await fetch(`${process.env.TEST_MAIL_URL}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)

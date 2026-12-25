@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { readEnv } from '@/config/env'
+import { pagePath } from '@/config/platform'
 import { AccountPage } from './account-page'
 
 const loading = () => <AccountPage title="Opening TaraRelay…" />
@@ -17,7 +18,7 @@ export function Entry() {
         <p>Live mode is on, but these settings are missing or wrong:</p>
         <ul className="list-disc pl-5 text-sm break-words">{config.problems.map((p) => <li key={p}>{p}</li>)}</ul>
         <p>Copy <code>.env.example</code> to <code>.env.local</code>, fill them in, then rebuild.</p>
-        <a href="/demo" className="font-semibold text-brand-text underline">Open the demo instead</a>
+        <a href={pagePath('/demo')} className="font-semibold text-brand-text underline">Open the demo instead</a>
       </AccountPage>
     )
   }

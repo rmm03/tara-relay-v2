@@ -5,13 +5,15 @@ import type { TripSession } from '@/application/trip-session'
 import type { Id } from '@/domain/trip'
 import { TripApp } from '@/features/session/trip-app'
 import { useTripView } from '@/features/session/trip-context'
-import { browserLocation } from '@/infrastructure/device/browser-location'
+import { createSharingService, sharingLocation } from '@/infrastructure/device/location'
 import { clearItinerary } from '@/infrastructure/device/saved-itinerary'
 import { createAccount } from '@/infrastructure/supabase/account'
 import { createSupabase } from '@/infrastructure/supabase/client'
+import { nativeFetch } from '@/infrastructure/supabase/native-fetch'
 import { openLiveSession } from '@/infrastructure/supabase/live-session'
 import { Button } from '@/components/ui/button'
 import { AccountPage } from './account-page'
+import { IS_NATIVE, pagePath } from '@/config/platform'
 import { SignIn } from './sign-in'
 import { Trips } from './trips'
 
@@ -25,7 +27,8 @@ function takeInviteCode(): string {
 }
 
 export function LiveApp({ url, publishableKey, mapboxToken }: { url: string; publishableKey: string; mapboxToken: string | null }) {
-  const client = useMemo(() => createSupabase(url, publishableKey), [url, publishableKey])
+  const client = useMemo(() => createSupabase(url, publishableKey, IS_NATIVE ? nativeFetch : undefined), [url, publishableKey])
+  const service = useMemo(() => createSharingService({ url, key: publishableKey }), [url, publishableKey])
   const account = useMemo(() => createAccount(client), [client])
   const [userId, setUserId] = useState<Id | null | undefined>(undefined)
   const [tripId, setTripId] = useState<Id | null>(() => localStorage.getItem(LAST_TRIP))
@@ -68,7 +71,7 @@ export function LiveApp({ url, publishableKey, mapboxToken }: { url: string; pub
   if (userId === undefined) return <AccountPage title="Opening TaraRelay…" />
   if (userId === null) return <SignIn account={account} invited={Boolean(invite.code)} />
   if (!tripId || invite.code) return <Trips key={invite.opened} account={account} inviteCode={invite.code} onOpen={openTrip} onSignOut={signOut} />
-  return <LiveTrip key={tripId} open={() => openLiveSession(client, tripId, browserLocation)} mapboxToken={mapboxToken} onExit={() => openTrip(null)} />
+  return <LiveTrip key={tripId} open={() => openLiveSession(client, tripId, sharingLocation, service)} mapboxToken={mapboxToken} onExit={() => openTrip(null)} />
 }
 
 function LiveTrip({ open, mapboxToken, onExit }: { open: () => TripSession; mapboxToken: string | null; onExit: () => void }) {
@@ -91,7 +94,7 @@ function TripStatus({ session, onExit }: { session: TripSession; onExit: () => v
   return (
     <AccountPage title={title}>
       {accessLost && <p>You left, were removed, or the trip no longer exists. Your location is not being shared.</p>}
-      {connection === 'offline' && !accessLost && <p>The trip opens when you reconnect. <a href="/saved" className="font-semibold text-brand-text underline">Open your saved itinerary</a></p>}
+      {connection === 'offline' && !accessLost && <p>The trip opens when you reconnect. <a href={pagePath('/saved')} className="font-semibold text-brand-text underline">Open your saved itinerary</a></p>}
       {(accessLost || connection === 'offline') && <Button onClick={onExit}>My trips</Button>}
     </AccountPage>
   )

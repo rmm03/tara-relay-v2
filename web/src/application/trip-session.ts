@@ -134,6 +134,23 @@ export type PublisherStatus = { kind: 'waiting' } | { kind: 'publishing' } | { k
 
 export type LocationProblem = 'denied' | 'unavailable' | 'unsupported'
 
+export interface PublisherEvents {
+  onStatus: (status: PublisherStatus) => void
+  /** The server ended the session, so publishing has stopped for good. */
+  onEnded: () => void
+}
+
+/** Port for a phone service that publishes by itself, so it carries on if the app's page is closed by the phone. */
+export interface SharingService {
+  /** `token` can only publish for this session. Returns how to stop. */
+  start(grant: { sessionId: Id; token: string; hours: number }, events: PublisherEvents): () => void
+  /**
+   * Listens for a service still publishing for this session, for as long as it takes: a busy phone answers late.
+   * `onFound` runs once, before its first event. Returns how to stop, whether or not one was found.
+   */
+  resume(sessionId: Id, events: PublisherEvents, onFound: () => void): () => void
+}
+
 /** Port for the device's positioning. Web today; a native adapter can replace it. */
 export interface LocationSource {
   watch(onReading: (reading: LocationReading) => void, onProblem: (problem: LocationProblem) => void): () => void

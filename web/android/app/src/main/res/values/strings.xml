@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TaraRelay</string>
+    <string name="title_activity_main">TaraRelay</string>
+    <string name="package_name">com.tararelay.app</string>
+    <string name="custom_url_scheme">com.tararelay.app</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">Location sharing</string>
+    <string name="capacitor_background_geolocation_notification_icon">drawable/ic_tracking</string>
+    <string name="capacitor_background_geolocation_notification_color">#315AF3</string>
+    <string name="sharing_channel">Location sharing</string>
+    <string name="sharing_title">Sharing your location</string>
+    <string name="sharing_text">Your trip can see where you are. Open TaraRelay to stop.</string>
+</resources>

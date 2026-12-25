@@ -6,12 +6,13 @@ import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { ErrorText } from '@/components/ui/fields'
 import { Sheet } from '@/components/ui/sheet'
+import { siteOrigin } from '@/config/platform'
 import { canManageTrip } from '@/domain/permissions'
 import { useTrip } from '@/features/session/trip-context'
 import { useAction } from '@/hooks/use-action'
 
 /** The code sits after #, which browsers never send, so it stays out of server logs. */
-const joinLink = (code: string) => `${window.location.origin}/#join=${code}`
+const joinLink = (code: string) => `${siteOrigin()}/#join=${code}`
 
 export function InviteDialog({ onClose }: { onClose: () => void }) {
   const { session, me, state } = useTrip()

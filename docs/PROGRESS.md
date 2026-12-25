@@ -22,7 +22,7 @@
 
 **Tests.** 7 new database tests, plus a browser test with two people against a local Supabase: photo upload, a lost reply, retry, handover, and an old token that opens nothing.
 
-**Schema.** New `20261225000800_delete_account.sql`. **Not applied to the hosted project.** Apply it before merging, or the button fails. It also lets people see and delete files they uploaded after leaving a trip.
+**Schema.** New `20261225000800_delete_account.sql`. Applied to the hosted project on 2026-12-26, before merging. It also lets people see and delete files they uploaded after leaving a trip.
 
 **Known limit.** Names typed by others into messages, stops or expense titles are not changed.
 

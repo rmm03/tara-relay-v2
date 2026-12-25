@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { AppError, toAppError } from '@/application/errors'
 import { startLocationPublisher } from '@/application/location-publisher'
-import { MAX_PHOTOS_EACH, type LocationReading, type LocationSource, type PublisherStatus, type TripSession, type TripState, type TripView } from '@/application/trip-session'
+import { MAX_PHOTOS_EACH, type LocationReading, type LocationSource, type PublisherEvents, type PublisherStatus, type SharingService, type TripSession, type TripState, type TripView } from '@/application/trip-session'
 import { supersedes } from '@/domain/tracking'
 import type { Id, PositionFix } from '@/domain/trip'
 import { rpc } from './client'
@@ -15,11 +15,14 @@ const POLL_MS = 20_000
 
 const NOTHING: TripView = { state: null, connection: 'connecting', accessLost: false, lastSyncedAt: null }
 
-export function openLiveSession(client: SupabaseClient, tripId: Id, source: LocationSource): TripSession {
+export function openLiveSession(client: SupabaseClient, tripId: Id, source: LocationSource, service: SharingService | null = null): TripSession {
   let view = NOTHING
   let clockOffset = 0
   let closed = false
   let publisher: { stop: () => void; status: PublisherStatus } | null = null
+  let resumeChecked = false
+  /** While waiting to hear from a service started before this page opened. Stops the service too. */
+  let stopLooking: (() => void) | null = null
   let requested = 0
   let applied = 0
   let scheduled: ReturnType<typeof setTimeout> | null = null
@@ -34,6 +37,8 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
   }
 
   function stopPublisher() {
+    stopLooking?.()
+    stopLooking = null
     publisher?.stop()
     publisher = null
   }
@@ -54,6 +59,7 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
       clockOffset = snapshot.serverNow - (sentAt + Date.now()) / 2
       const { state } = snapshot
       set({ state: { ...state, positions: keepNewest(state, view.state) }, connection: 'online', accessLost: false, lastSyncedAt: snapshot.serverNow })
+      resumeSharing(state)
     } catch (error) {
       if (request >= applied) set({ connection: toAppError(error).code === 'NETWORK' ? 'offline' : view.connection })
       if (!(error instanceof AppError)) throw error
@@ -99,23 +105,51 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
   async function startSharing(hours: number) {
     stopPublisher()
     const { id } = (await act('start_sharing', { p_hours: hours })) as { id: Id }
-    const current = { stop: () => {}, status: { kind: 'waiting' } as PublisherStatus }
+    const { current, events } = newPublisher()
     publisher = current
-    const report = (status: PublisherStatus) => {
-      current.status = status
+    try {
+      if (service) {
+        const token = String(await rpc(client, 'create_publish_token', { p_session_id: id }))
+        if (closed || publisher !== current) return
+        current.stop = service.start({ sessionId: id, token, hours }, events)
+      } else current.stop = startLocationPublisher({ source, now, ...events, publish: (reading, seq) => publish(id, reading, seq) })
+    } catch (error) {
+      if (publisher === current) publisher = null
       set({})
+      throw error
     }
-    current.stop = startLocationPublisher({
-      source,
-      now,
-      onStatus: report,
+    if (closed || publisher !== current) current.stop()
+  }
+
+  function newPublisher() {
+    const current = { stop: () => {}, status: { kind: 'waiting' } as PublisherStatus }
+    const events: PublisherEvents = {
+      onStatus: (status) => {
+        current.status = status
+        set({})
+      },
       onEnded: () => {
         if (publisher === current) publisher = null
         refreshSoon()
       },
-      publish: (reading, seq) => publish(id, reading, seq),
+    }
+    return { current, events }
+  }
+
+  /** The phone may have closed this page while its service kept sharing. Looked for once, when the trip opens. */
+  function resumeSharing(state: TripState) {
+    if (!service || resumeChecked) return
+    resumeChecked = true
+    const mine = state.vehicles.find((v) => v.driverId === state.meId)
+    const active = state.sharing.find((s) => s.vehicleId === mine?.id)
+    if (!active || publisher) return
+    const { current, events } = newPublisher()
+    current.stop = service.resume(active.id, events, () => {
+      stopLooking = null
+      publisher = current
+      set({})
     })
-    if (closed || publisher !== current) current.stop()
+    stopLooking = current.stop
   }
 
   async function publish(sessionId: Id, reading: LocationReading, seq: number) {

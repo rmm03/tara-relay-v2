@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, Empty, Row } from '@/components/ui/card'
 import { ErrorText, Field } from '@/components/ui/fields'
 import { Sheet } from '@/components/ui/sheet'
+import { pagePath } from '@/config/platform'
 import { zonedToEpoch } from '@/domain/schedule'
 import type { Id } from '@/domain/trip'
 import { useAction } from '@/hooks/use-action'
@@ -43,7 +44,7 @@ export function Trips({ account, inviteCode, onOpen, onSignOut }: Props) {
       <AccountPage title="Your trips could not load">
         <ErrorText>{error.message}</ErrorText>
         <Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
-        <a href="/saved" className="flex min-h-11 items-center justify-center font-semibold text-brand-text">Open saved itinerary</a>
+        <a href={pagePath('/saved')} className="flex min-h-11 items-center justify-center font-semibold text-brand-text">Open saved itinerary</a>
         <Button variant="text" onClick={onSignOut}>Sign out</Button>
       </AccountPage>
     )

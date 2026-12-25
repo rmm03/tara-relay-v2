@@ -5,13 +5,14 @@ import type { PublisherStatus } from '@/application/trip-session'
 import { Button } from '@/components/ui/button'
 import { ErrorText, Select } from '@/components/ui/fields'
 import { Sheet } from '@/components/ui/sheet'
+import { IS_NATIVE } from '@/config/platform'
 import { useTrip } from '@/features/session/trip-context'
 import { useAction } from '@/hooks/use-action'
 
 function sharingProblem(status: PublisherStatus | null): string | null {
   if (status?.kind !== 'problem') return null
   switch (status.problem) {
-    case 'denied': return 'Location permission is off, so nothing is being shared. Allow location for this site in your browser settings, then share again.'
+    case 'denied': return `Location permission is off, so nothing is being shared. Allow location for TaraRelay in your ${IS_NATIVE ? 'phone' : 'browser'} settings, then share again.`
     case 'unavailable': return 'Your phone cannot find its position right now. Sharing continues when it does.'
     case 'unsupported': return 'This browser cannot provide a location.'
     case 'network': return 'You are offline. Your position updates again once you reconnect.'
@@ -46,7 +47,7 @@ export function SharingDialog({ onClose }: { onClose: () => void }) {
         {active ? (
           <>
             <p>The other {others} {others === 1 ? 'member' : 'members'} of this trip can see your latest position until {clock(active.expiresAt)}.</p>
-            {!publishingHere && <ErrorText>This tab is not sending updates. Share again to continue from this device.</ErrorText>}
+            {!publishingHere && <ErrorText>This device is not sending updates. Share again to continue from this device.</ErrorText>}
             {!publishingHere && <Button disabled={pending} onClick={() => run(() => session.convoy.startSharing(Number(hours)))}>Share from this device</Button>}
             <Button variant="danger" disabled={pending} onClick={async () => { if (await run(() => session.convoy.stopSharing())) onClose() }}>Stop sharing</Button>
           </>
@@ -56,7 +57,9 @@ export function SharingDialog({ onClose }: { onClose: () => void }) {
               <li>Only members of this trip can see it: {others} other {others === 1 ? 'person' : 'people'} now, plus anyone who joins later.</li>
               <li>Only your latest position is kept, not a history.</li>
               <li>It stops when you press stop, leave, sign out, or the trip ends.</li>
-              <li>Keep this screen open. The app tries to stop your phone from locking, which uses more battery. Updates pause if it locks or you switch apps.</li>
+              {IS_NATIVE
+                ? <li>It keeps working when your phone locks or you switch apps, which uses more battery. Your phone shows that it is on. Closing the app stops updates.</li>
+                : <li>Keep this screen open. The app tries to stop your phone from locking, which uses more battery. Updates pause if it locks or you switch apps.</li>}
             </ul>
             <Select label="Stop automatically after" value={hours} onChange={(e) => setHours(e.target.value)} options={['2', '6', '12', '24'].map((h) => ({ value: h, label: `${h} hours` }))} />
             <Button disabled={pending} onClick={async () => { if (await run(() => session.convoy.startSharing(Number(hours)))) onClose() }}>{pending ? 'Starting…' : 'Share my location'}</Button>

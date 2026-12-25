@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import type { ReactNode } from 'react'
 import { OfflineSupport } from '@/components/layouts/offline-support'
+import { contentSecurityPolicy } from '@/config/csp'
+import { IS_NATIVE } from '@/config/platform'
 import './globals.css'
 
 const inter = localFont({ src: './fonts/Inter.woff2', variable: '--font-inter', weight: '100 900', display: 'swap' })
@@ -24,6 +26,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={inter.variable}>
+      {IS_NATIVE && <head><meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy} /></head>}
       <body className="font-sans antialiased">
         {children}
         <OfflineSupport />
