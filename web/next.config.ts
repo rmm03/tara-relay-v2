@@ -27,6 +27,6 @@ const web: NextConfig = {
 }
 
 /** Static files for the phone apps, written to `out/`. */
-const native: NextConfig = { ...shared, distDir: 'out', output: 'export' }
+const native: NextConfig = { ...shared, distDir: 'out', output: 'export', images: { unoptimized: true } } // resizing needs a server
 
 export default process.env.NEXT_PUBLIC_NATIVE === '1' ? native : web
