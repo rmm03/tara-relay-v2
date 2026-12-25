@@ -59,6 +59,55 @@ describe('location sharing', () => {
     await t.db.query('select private.purge_expired_tracking()')
     expect((await t.db.query('select * from public.vehicle_positions where trip_id = $1', [trip])).rows).toEqual([])
   })
+  describe('with a publish token', () => {
+    const token = () => t.rpc<string>(owner, 'create_publish_token', { p_session_id: session })
+    const send = (p_token: string, seq: number, over: Row = {}, user: string | null = null) =>
+      t.rpc<number>(user, 'publish_with_token', { p_token, p_seq: seq, p_lat: 16, p_lng: 120, p_accuracy_m: 5, p_speed_mps: 1, p_heading_deg: null, p_age_ms: 0, ...over })
+
+    it('publishes with no sign-in, dated by the age of the reading', async () => {
+      const key = await token()
+      expect([await send(key, 2, { p_age_ms: 20_000 }), await send(key, 1)]).toEqual([2, 2])
+      const [position] = (await snapshot()).positions as { capturedAt: number; receivedAt: number }[]
+      expect(Math.round((position!.receivedAt - position!.capturedAt) / 1000)).toBe(20)
+      for (const bad of [{ p_lat: 91 }, { p_accuracy_m: -1 }, { p_age_ms: 600_000 }, { p_age_ms: null }]) await expect(send(key, 5, bad)).rejects.toThrow()
+    })
+    it('is only for the driver, their own live session, and the newest token', async () => {
+      await expect(t.rpc(mika, 'create_publish_token', { p_session_id: session })).rejects.toThrow('NOT_FOUND')
+      await expect(t.rpc(null, 'create_publish_token', { p_session_id: session })).rejects.toThrow(/permission denied/)
+      const old = await token()
+      const key = await token()
+      await expect(send(old, 1)).rejects.toThrow('NOT_FOUND')
+      await expect(send('', 1)).rejects.toThrow('NOT_FOUND')
+      expect(await send(key, 1)).toBe(1)
+    })
+    it('dies with the session and does not carry over to the next', async () => {
+      const key = await token()
+      await send(key, 1)
+      await t.rpc(owner, 'stop_sharing', { p_trip_id: trip })
+      await expect(send(key, 2)).rejects.toThrow('SHARING_ENDED')
+      await expect(token()).rejects.toThrow('SHARING_ENDED')
+      await start()
+      await expect(send(key, 3)).rejects.toThrow('SHARING_ENDED')
+      expect((await snapshot()).positions).toEqual([])
+    })
+    it('stops at expiry and when the driver is removed', async () => {
+      const key = await token()
+      await t.db.query('update public.sharing_sessions set expires_at = now() where id = $1', [session])
+      await expect(send(key, 1)).rejects.toThrow('SHARING_ENDED')
+      await t.rpc(mika, 'save_vehicle', { p_trip_id: trip, p_model: 'Montero', p_icon: 'montero-white.png' })
+      const hers = (await t.rpc<{ id: string }>(mika, 'start_sharing', { p_trip_id: trip })).id
+      const herKey = await t.rpc<string>(mika, 'create_publish_token', { p_session_id: hers })
+      await send(herKey, 1)
+      await t.rpc(owner, 'remove_member', { p_trip_id: trip, p_member_id: her })
+      await expect(send(herKey, 2)).rejects.toThrow('SHARING_ENDED')
+    })
+    it('is stored only as a digest nobody can read', async () => {
+      const key = await token()
+      expect(JSON.stringify((await t.db.query(`select encode(digest, 'escape') as d, session_id from private.publish_tokens`)).rows)).not.toContain(key)
+      await expect(t.as(owner, 'select * from private.publish_tokens')).rejects.toThrow(/permission denied/)
+      await expect(t.as(null, 'select * from private.publish_tokens')).rejects.toThrow(/permission denied/)
+    })
+  })
   it.each(['remove', 'end'])('stops tracking when members %s', async (how) => {
     await t.rpc(owner, 'set_member_role', { p_trip_id: trip, p_member_id: her, p_role: 'owner' })
     await publish(1)
