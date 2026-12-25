@@ -1,0 +1,8 @@
+{
+  "name": "tararelay-optional-asset-tools",
+  "private": true,
+  "dependencies": {
+    "lucide": "1.8.0",
+    "qrcode-terminal": "0.12.0"
+  }
+}

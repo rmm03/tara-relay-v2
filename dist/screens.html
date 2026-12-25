@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TaraRelay • Mobile screens</title><link rel="stylesheet" href="app.css"><link rel="icon" href="logo.svg"><style>
+body{background:linear-gradient(150deg,#e1ebff,#f7f9ff 50%,#e4effe);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#rack{display:flex;gap:clamp(16px,2.2vw,36px);justify-content:center;width:100%}
+.phone{width:calc(384px * var(--z));height:calc(812px * var(--z));box-shadow:0 15px 40px #29436a1a,0 3px 7px #24365612;border-radius:calc(32px * var(--z));overflow:hidden;position:relative;background:#fff;outline:4px solid #fff}
+iframe{width:384px;height:812px;transform-origin:top left;transform:scale(var(--z));border:none;background:#f5f7fc}
+footer{display:flex;align-items:center;gap:6px;max-width:96%;overflow:auto;padding:6px;scrollbar-width:none}footer button,a{font-size:.86rem;padding:10px 14px;white-space:nowrap;background:#fff9;border-radius:20px;text-decoration:none;color:#4e5e79;font-weight:620}footer button.active,a{background:var(--blue);color:#fff}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 40px);max-width:1200px}.bar .brand{font-size:1.16rem}.bar img{width:27px}
+@media(max-width:739px){footer{justify-content:flex-start}body{gap:9px}footer button{font-size:.79rem;padding:10px}.bar .brand{font-size:1rem}}
+</style></head><body><div class="bar"><div class="brand row"><img src="logo.svg" alt="">TaraRelay <small>Mobile UI</small></div><a href="./">Open app</a></div><div id="rack"></div><footer></footer><script>
+const titles=['Home','Map','Trip','Wallet','Connect','Packing','Vote','Memories'],urls=['home','map','trip','wallet','connect','trip&tab=packing','trip&tab=vote','trip&tab=memories']
+let chosen=1,last=''
+function show(){
+let count=innerWidth>=1040?3:innerWidth>=740?2:1
+let start=Math.max(0,Math.min(titles.length-count,chosen-(count===3?1:0)))
+document.body.style.setProperty('--z',Math.min((innerWidth-42-(count-1)*Math.min(36,innerWidth*.022))/count/384,(innerHeight-146)/812,1.07))
+if(last!==count+'-'+start){
+document.querySelector('#rack').innerHTML=urls.slice(start,start+count).map((v,i)=>'<div class="phone"><iframe title="'+titles[start+i]+'" src="./?view='+v+'"></iframe></div>').join('')
+last=count+'-'+start}
+document.querySelectorAll('footer button').forEach((b,i)=>b.className=i===chosen?'active':'')
+}
+titles.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>{chosen=i;last='';show();b.scrollIntoView({block:'nearest',inline:'center'})};document.querySelector('footer').append(b)})
+addEventListener('resize',show);show()
+</script></body></html>

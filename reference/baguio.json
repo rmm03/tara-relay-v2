@@ -1,0 +1,47 @@
+{
+  "mode": "demo",
+  "trip": {
+    "id": "demo-baguio",
+    "name": "Baguio Road Trip",
+    "timeZone": "Asia/Manila",
+    "currency": "PHP",
+    "distanceKm": 76,
+    "efficiencyKmPerL": 12,
+    "phpPerLiter": 62,
+    "tollsCentavos": 0,
+    "stops": [
+      {"id":"d","name":"Dagupan","localTime":"06:30","activity":"Meet up","visited":true},
+      {"id":"s","name":"Sison","localTime":"07:45","activity":"Coffee break","visited":true},
+      {"id":"r","name":"Rosario","localTime":"08:15","activity":"Fuel stop","visited":false},
+      {"id":"b","name":"Baguio","localTime":"09:42","activity":"Arrive","visited":false}
+    ]
+  },
+  "vehicles": [
+    {"id":"v1","driver":"you","name":"Xpander Black Series","icon":"xpander-black.png","role":"member","speedMps":21.6666667,"etaLocal":"09:42","progressM":38000},
+    {"id":"v2","driver":"mika","name":"Montero Sport","icon":"montero-white.png","role":"leader","speedMps":22.7777778,"etaLocal":"09:40","progressM":38800},
+    {"id":"v3","driver":"carlo","name":"Kona Hybrid","icon":"kona-green.png","role":"sweeper","speedMps":20.5555556,"etaLocal":"09:45","progressM":36800}
+  ],
+  "participants": ["you","mika","carlo"],
+  "expenses": [
+    {"id":"e1","name":"Gasoline","payer":"you","amountCentavos":180000},
+    {"id":"e2","name":"Breakfast","payer":"mika","amountCentavos":72000},
+    {"id":"e3","name":"Parking","payer":"carlo","amountCentavos":9000}
+  ],
+  "packing": [
+    {"name":"Driver’s license","category":"Personal","assignee":"you","packed":true},
+    {"name":"Tire pressure","category":"Vehicle","assignee":"you","packed":true},
+    {"name":"Water & snacks","category":"Food","assignee":"mika","packed":true},
+    {"name":"First aid kit","category":"Shared","assignee":"carlo","packed":false},
+    {"name":"Power bank","category":"Personal","assignee":"you","packed":false}
+  ],
+  "poll": {"question":"Where to next?","options":["Pine forest picnic","Café in the city"],"initialVotes":{"mika":0,"carlo":0}},
+  "expected": {
+    "speedKmh":[78,82,74],
+    "relativeToYouM":[0,800,-1200],
+    "fuelLitersDisplay":6.3,
+    "fuelCentavos":39267,
+    "tripCentavos":261000,
+    "eachCentavos":87000,
+    "netCentavos":{"you":93000,"mika":-15000,"carlo":-78000}
+  }
+}

@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.next/
+coverage/
+test-results/
+playwright-report/
+*.log
+# dist/ is the hand-authored source in this repository. Keep it tracked.
+!dist/
+!dist/**

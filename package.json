@@ -1,0 +1,13 @@
+{
+  "name": "tararelay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TaraRelay mobile web app • local prototype",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "start": "node tools/serve.mjs",
+    "test": "node reference/check-fixture.mjs && node --test tests/prototype.test.mjs",
+    "generate:assets": "node tools/create-assets.cjs"
+  }
+}
