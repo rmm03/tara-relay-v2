@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import type { NextConfig } from 'next'
 import { contentSecurityPolicy } from './src/config/csp'
 
@@ -29,6 +30,10 @@ const web: NextConfig = {
 }
 
 /** Static files for the phone apps, written to `out/`. */
-const native: NextConfig = { ...shared, distDir: 'out', output: 'export', images: { unoptimized: true } } // resizing needs a server
+const native: NextConfig = {
+  ...shared, distDir: 'out', output: 'export',
+  images: { unoptimized: true }, // resizing needs a server
+  env: { NEXT_PUBLIC_HAS_FIREBASE: existsSync('android/app/google-services.json') ? '1' : '' },
+}
 
 export default process.env.NEXT_PUBLIC_NATIVE === '1' ? native : web

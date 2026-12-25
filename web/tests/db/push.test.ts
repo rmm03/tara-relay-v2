@@ -56,6 +56,18 @@ describe('alert notifications', () => {
     await send(owner)
     expect(await requests()).toHaveLength(1)
   })
+  it('reach the Android app by its Firebase token', async () => {
+    const save = (endpoint: string, key: string | null = null) => t.rpc(mika, 'save_push_device', { p_endpoint: endpoint, p_p256dh: key, p_auth: null })
+    const phone = `fcm:${'aB3_-:.'.repeat(20)}`
+    await save(phone)
+    await send(owner)
+    expect((await requests())[0]!.body.devices).toEqual([{ endpoint: phone, keys: { p256dh: null, auth: null } }])
+    for (const bad of ['fcm:short', `fcm:${'a'.repeat(30)}/../x`, 'https://fcm.googleapis.com/x']) await expect(save(bad), bad).rejects.toThrow(/check constraint/)
+    await expect(save(phone, 'B'.repeat(87))).rejects.toThrow(/check constraint/)
+    await t.rpc(mika, 'remove_push_device', { p_endpoint: phone })
+    await send(owner)
+    expect(await requests()).toHaveLength(1)
+  })
   it('accept only real push services, keep ten devices each, and cannot be read', async () => {
     for (const bad of ['http://fcm.googleapis.com/x', 'https://evil.test/fcm.googleapis.com/', 'https://fcm.googleapis.com.evil.test/x', 'https://127.0.0.1/x', 'https://fcm.googleapis.com@evil.test/x']) {
       await expect(device(mika, bad), bad).rejects.toThrow(/check constraint/)

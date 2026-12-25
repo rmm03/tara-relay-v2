@@ -16,6 +16,16 @@
 
 "Done locally" means proven against a local Supabase, not a hosted one. **The app is not ready for real trips until the two-phone test passes.**
 
+## 2026-12-26 · M7 Android notifications · branch `feat/android-push`
+
+**Completed.** Alert notifications in the Android app through Firebase. The phone asks Firebase for nothing until someone turns them on. Setup is in [OPERATIONS.md](OPERATIONS.md).
+
+**Tests.** The database rules, the Firebase request and the app's on, off and failure paths are tested with a stand-in for Firebase. **No real notification has been sent to the Android app.**
+
+**Schema.** `..1100_android_push`. Not applied to the hosted project. Apply it, and publish the site, before anyone uses an app built with Firebase.
+
+**Next task.** Build the app with `google-services.json`, turn notifications on on a real phone, close the app, and send an alert from another account. Accept when it arrives with the sender, alert and trip name.
+
 ## 2026-12-25 · M7 and M8 · branches `feat/mobile-apps`, `feat/voice`, `feat/push`
 
 **Completed.** Android and iOS apps with location sharing while locked ([MOBILE.md](MOBILE.md)). Convoy radio over LiveKit. Browser notifications for alerts. Setup for the last two is in [OPERATIONS.md](OPERATIONS.md); until then the app says voice is not set up and hides notifications.

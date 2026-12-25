@@ -20,6 +20,9 @@ importers:
       '@capacitor/ios':
         specifier: 9.2.1
         version: 9.2.1(@capacitor/core@9.2.1)
+      '@capacitor/push-notifications':
+        specifier: 9.0.3
+        version: 9.0.3(@capacitor/core@9.2.1)
       '@supabase/supabase-js':
         specifier: 2.121.0
         version: 2.121.0
@@ -217,6 +220,11 @@ packages:
     resolution: {integrity: sha512-+BuxY5Q/N85J4MRp94SoUx8F9hjwgWWMLatb+x4Bk9ElEAOGTqsYrWTj8NI8nX5MzAYAbBK66+c4Hhce7p7pGg==}
     peerDependencies:
       '@capacitor/core': ^9.2.0
+
+  '@capacitor/push-notifications@9.0.3':
+    resolution: {integrity: sha512-ekG9QkIi4nigyMdmUGbmJWe4s7ANuupI2+RLnDd8qT5bM5mteB/Y31kAb9+Nj51BlU5mBbAn4hIVrcNTQ5vgXw==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
 
   '@electric-sql/pglite@0.6.4':
     resolution: {integrity: sha512-iRuBmkwJ0/vjJ9YQDJC1kk5s1eZI+hiNE9bvLXF7FaO0nvLyYc31l4sek+oDmBkBYz8rJp/XK6gg3SnTdNs0vQ==}
@@ -3246,6 +3254,10 @@ snapshots:
       tslib: 2.9.1
 
   '@capacitor/ios@9.2.1(@capacitor/core@9.2.1)':
+    dependencies:
+      '@capacitor/core': 9.2.1
+
+  '@capacitor/push-notifications@9.0.3(@capacitor/core@9.2.1)':
     dependencies:
       '@capacitor/core': 9.2.1
 

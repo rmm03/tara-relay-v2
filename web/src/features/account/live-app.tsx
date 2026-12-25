@@ -7,7 +7,7 @@ import { TripApp } from '@/features/session/trip-app'
 import { useTripView } from '@/features/session/trip-context'
 import { createSharingService, sharingLocation } from '@/infrastructure/device/location'
 import { clearItinerary } from '@/infrastructure/device/saved-itinerary'
-import { createWebPush, forgetPushDevice } from '@/infrastructure/device/web-push'
+import { createPush, forgetPush } from '@/infrastructure/device/push'
 import { createAccount } from '@/infrastructure/supabase/account'
 import { createSupabase } from '@/infrastructure/supabase/client'
 import { nativeFetch } from '@/infrastructure/supabase/native-fetch'
@@ -31,8 +31,7 @@ export function LiveApp({ url, publishableKey, mapboxToken, voiceUrl, vapidKey }
   const client = useMemo(() => createSupabase(url, publishableKey, IS_NATIVE ? nativeFetch : undefined), [url, publishableKey])
   const service = useMemo(() => createSharingService({ url, key: publishableKey }), [url, publishableKey])
   const account = useMemo(() => createAccount(client), [client])
-  // The phone apps cannot use browser notifications.
-  const push = useMemo(() => (vapidKey && !IS_NATIVE ? createWebPush(client, vapidKey) : null), [client, vapidKey])
+  const push = useMemo(() => createPush(client, vapidKey), [client, vapidKey])
   const [userId, setUserId] = useState<Id | null | undefined>(undefined)
   const [tripId, setTripId] = useState<Id | null>(() => localStorage.getItem(LAST_TRIP))
   // `opened` counts links, so opening the same one again shows the dialog again.
@@ -64,7 +63,7 @@ export function LiveApp({ url, publishableKey, mapboxToken, voiceUrl, vapidKey }
     setTripId(null)
     void clearItinerary().catch(() => {})
     // The next person on this phone must not see the last one's alerts.
-    void forgetPushDevice().catch(() => {})
+    void forgetPush().catch(() => {})
   }), [account])
 
   const signOut = async () => {
