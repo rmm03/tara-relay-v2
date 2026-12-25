@@ -70,7 +70,8 @@ export default function Page() {
 
       <Section title="How long we keep it">
         <List>
-          <li>Trips, messages, expenses and photos stay until someone deletes them or their account.</li>
+          <li>You can remove your own photos at any time. Your messages stay until you delete your account.</li>
+          <li>A trip stays until everyone on it has deleted their account. Its shared expenses stay with it, including cancelled ones.</li>
           <li>Notification addresses are deleted after 60 days without use.</li>
           <li>Backups made before a deletion can still hold a copy until those backups are deleted.</li>
         </List>
