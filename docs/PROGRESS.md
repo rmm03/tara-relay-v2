@@ -20,7 +20,7 @@
 
 **Completed.** Android and iOS apps with location sharing while locked ([MOBILE.md](MOBILE.md)). Convoy radio over LiveKit. Browser notifications for alerts. Setup for the last two is in [OPERATIONS.md](OPERATIONS.md); until then the app says voice is not set up and hides notifications.
 
-**Tests, on GitHub.** The Android app shared a location on an emulator with the phone locked for 6.5 minutes: the oldest position seen was 19 seconds old, and stopping removed it. Three people on the radio heard real sound only while the button was held, and a removed person heard nothing. Notifications are tested up to the browser's push service.
+**Tests, on GitHub.** The Android app shared a location on an emulator with the phone locked for 6.5 minutes, and stopping removed it. Before 25 December's fix, sharing froze in about half the runs: an emoji font tied the app to Google Play services, and Android closed both when Play services restarted. With the font removed, four runs of four passed through two restarts each, and the oldest position seen was 25 seconds old. The restart is random in its effect, so the build also fails if the font loader returns. The iPhone app was only built and opened in the simulator. Three people on the radio heard real sound only while the button was held, and a removed person heard nothing. Notifications are tested up to the browser's push service.
 
 **Schema, none applied to the hosted project.** `..900_voice`, `..1000_push`. Apply them after `..800_delete_account`, in order, before merging.
 
