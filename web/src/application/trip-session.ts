@@ -1,6 +1,7 @@
 import type {
   AlertKind, Centavos, ConvoyRole, EpochMs, Expense, Id, LatLng, Member, MemberRole, Message, PackingItem, Photo, Poll, PositionFix, Route, Settlement, SharingSession, Stop, Trip, Vehicle,
 } from '@/domain/trip'
+import type { Radio } from './radio'
 
 export interface TripState {
   trip: Trip
@@ -59,6 +60,8 @@ export interface TripSession {
   getPublisherStatus(): PublisherStatus | null
   /** Present only when data is simulated. */
   readonly simulation?: Simulation
+  /** Absent when this app has no voice server. */
+  readonly radio?: Radio
   readonly convoy: ConvoyActions
   readonly chat: ChatActions
   readonly plan: PlanActions

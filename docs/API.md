@@ -20,6 +20,7 @@ The app calls PostgreSQL functions through Supabase (`POST /rest/v1/rpc/<name>`)
 | `start_sharing(hours)` | Member with a vehicle | New session `{ id, vehicleId, expiresAt }`, 1 to 24 hours |
 | `publish_position` | Session's driver | Latest accepted sequence. Late and repeated samples are ignored. |
 | `stop_sharing` | Member | Clears your marker |
+| `voice_token` | Member, trip not ended | A LiveKit pass for the trip's current radio room, valid 5 minutes to connect |
 | `send_message`, `ack_alert` | Member | Alerts composed over a minute ago are refused |
 | `save_stop`, `remove_stop`, `save_packing_item`, `remove_packing_item` | Member | Saves return the new revision |
 | `create_poll`, `cast_vote` | Member | One vote each, changeable |

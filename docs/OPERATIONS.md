@@ -61,3 +61,14 @@ To restore, create an empty project, apply the migrations, then load the file in
 - **Supabase secret key or database password:** rotate it in Supabase straight away.
 - **SMTP key:** revoke it at the email provider and put a new one in Supabase.
 - **Mapbox token:** it is public by design. Limit it to the site's address, and replace it if usage looks wrong.
+
+## Convoy radio (LiveKit)
+
+Off until all of these are done. Until then the button says "Voice not set up".
+
+1. Create a project at LiveKit Cloud, or run your own LiveKit server.
+2. In the Supabase dashboard, open **Vault** and add two secrets: `livekit_api_key` and `livekit_api_secret`. Never put them in Vercel or the code.
+3. Apply migration `..900_voice`.
+4. Set `NEXT_PUBLIC_LIVEKIT_URL` (`wss://…`) in Vercel and publish again.
+
+To test on Linux with a local Supabase running, run `sh tests/start-livekit.sh` in `web/`, then `TEST_LIVEKIT_URL=ws://127.0.0.1:7880 pnpm test:e2e:live voice`. GitHub does this for every pull request.

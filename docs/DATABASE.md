@@ -31,6 +31,7 @@ Leader and sweeper are driving roles on `vehicles` and give no extra access.
 | `..600_sync` | None | Snapshot function and realtime hints |
 | `..700_maintenance` | None | Cleanup jobs, run by `pg_cron` |
 | `..800_delete_account` | None | A null `trip_members.user_id` means the account was deleted. **Not applied to the hosted project yet.** |
+| `..900_voice` | None | Signs radio passes with keys from Supabase Vault. **Not applied to the hosted project yet.** |
 
 Trip-owned rows use composite foreign keys such as `(trip_id, member_id)`, so a row cannot point into another trip.
 
@@ -43,4 +44,5 @@ Trip-owned rows use composite foreign keys such as `(trip_id, member_id)`, so a 
 - **New functions need an explicit grant.** Default execute rights are revoked, both globally and for `public`.
 - **Photos are checked on every read.** A file is visible to current members once it is in the album, and to its uploader before that. Do not create signed links: they keep working after someone is removed. The client deletes the file first, and `remove_photo` refuses while it still exists.
 - **Deleting an account** removes the person but keeps their member row as "Deleted member", so expenses still add up. A new table that names a member must be handled in `delete_account`, both for the person and for trips that nobody else is on.
+- **The radio room changes when anyone leaves.** LiveKit does not disconnect a removed person, so the others move to a new room instead.
 - **PostGIS is not enabled.** Nothing needs a spatial query. Mapbox answers nearby-place searches.

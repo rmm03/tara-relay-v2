@@ -21,6 +21,9 @@ const MESSAGES = {
   ALBUM_FULL: 'You have reached the limit of 200 photos on this trip. Remove some to add more.',
   LOCATION_DENIED: 'Location permission is off. Allow it for TaraRelay in your browser or phone settings, or choose a place on your trip instead.',
   LOCATION_UNAVAILABLE: 'Your phone cannot find its position right now. Choose a place on your trip instead.',
+  VOICE_UNAVAILABLE: 'Voice is not set up for this app yet. Use alerts or chat.',
+  MICROPHONE_DENIED: 'Microphone permission is off, so nobody heard you. Allow it for TaraRelay in your browser or phone settings.',
+  MICROPHONE_UNAVAILABLE: 'Your microphone could not be used. Another app may be using it.',
   UNKNOWN: 'Something went wrong. Try again.',
 } as const
 

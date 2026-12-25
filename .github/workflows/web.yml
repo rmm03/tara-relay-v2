@@ -26,7 +26,7 @@ jobs:
           - { name: static, run: pnpm lint && pnpm typecheck }
           - { name: unit-and-database, run: pnpm test }
           - { name: demo-browser, run: pnpm exec playwright install --with-deps chromium && pnpm test:e2e }
-          - { name: live-browser, run: pnpm exec playwright install --with-deps chromium && pnpm db:start && pnpm test:e2e:live }
+          - { name: live-browser, run: pnpm exec playwright install --with-deps chromium && pnpm db:start && sh tests/start-livekit.sh && TEST_LIVEKIT_URL=ws://127.0.0.1:7880 pnpm test:e2e:live }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
