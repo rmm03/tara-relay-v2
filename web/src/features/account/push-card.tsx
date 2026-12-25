@@ -11,7 +11,7 @@ import { useAction } from '@/hooks/use-action'
 const DETAIL: Record<PushState, string> = {
   on: 'This device tells you when someone on your trips sends an alert.',
   off: 'Get alerts from your trips when the app is closed. They show the sender, the alert and the trip name, even on a locked screen.',
-  blocked: 'Notifications are blocked. Allow them for TaraRelay in your browser settings.',
+  blocked: 'Notifications are blocked. Allow them for TaraRelay in this device’s settings.',
   unsupported: 'Not available in this browser. On an iPhone, add TaraRelay to your home screen and open it from there.',
 }
 

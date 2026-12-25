@@ -75,7 +75,7 @@ To test on Linux with a local Supabase running, run `sh tests/start-livekit.sh` 
 
 ## Alert notifications
 
-Work in Android, Mac and Windows browsers, and on iPhones once the site is added to the home screen. **Not in the Android and iOS apps yet**: those need Firebase and Apple keys. Off until all of these are done:
+Work in Android, Mac and Windows browsers, and on iPhones once the site is added to the home screen. The Android app needs the extra steps below. **Not in the iPhone app yet**: that needs an Apple key. Off until all of these are done:
 
 1. In `web/`, run `pnpm exec web-push generate-vapid-keys`.
 2. In Vercel, set `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `NEXT_PUBLIC_SITE_URL`, and `PUSH_SECRET` (at least 32 random characters). Publish again.
@@ -83,3 +83,15 @@ Work in Android, Mac and Windows browsers, and on iPhones once the site is added
 4. Check that migration `..1000_push` is applied. The hosted project has it.
 
 Changing the VAPID keys later turns notifications off for everyone until they turn them on again.
+
+### In the Android app
+
+The steps above come first. Then:
+
+1. Check that migration `..1100_android_push` is applied, and that the site was published with this version.
+2. In Vercel, set `FIREBASE_SERVICE_ACCOUNT` to the whole text of the private key file from Firebase (**Project settings → Service accounts**). Mark it sensitive, then publish again. Never put this file in the project.
+3. Put `google-services.json` in `web/android/app/`. Git ignores it. Then build the app. A build without it hides notifications.
+
+Google can read these notifications: the sender, the alert and the trip name. Browser notifications are encrypted all the way to the device.
+
+If the private key leaks, delete it in Google Cloud under **IAM → Service accounts → Keys**, make a new one and replace it in Vercel.

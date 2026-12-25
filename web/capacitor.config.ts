@@ -10,6 +10,8 @@ const config: CapacitorConfig = {
     // Required by the location plugin: without it, updates stop after 5 minutes in the background.
     useLegacyBridge: true,
   },
+  // Alerts also appear while the app is open, as they do in browsers.
+  plugins: { PushNotifications: { presentationOptions: ['alert', 'sound'] } },
   // Native logs would include every location reading.
   loggingBehavior: 'none',
 }

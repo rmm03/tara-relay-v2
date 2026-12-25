@@ -10,3 +10,5 @@ test-results/
 playwright-report/
 supabase/.temp/
 supabase/.branches/
+android/app/google-services.json
+ios/App/App/GoogleService-Info.plist

@@ -31,7 +31,7 @@ describe('deleting an account', () => {
   it('erases the person but leaves the group’s money exactly as it was', async () => {
     await expense(mika, [owner, mika, carlo], 3000)
     await expense(owner, [owner, mika], 1000)
-    await t.rpc(mika, 'send_message', { p_trip_id: trip, p_id: randomUUID(), p_body: 'my number is 0917', p_alert: null, p_composed_at: new Date() })
+    await t.rpc(mika, 'send_message', { p_trip_id: trip, p_id: randomUUID(), p_body: 'my number is 0917-555-0100', p_alert: null, p_composed_at: new Date() })
     await t.rpc(mika, 'save_vehicle', { p_trip_id: trip, p_model: 'Montero', p_icon: 'montero-white.png' })
     const { id } = await t.rpc<{ id: string }>(mika, 'start_sharing', { p_trip_id: trip })
     await t.rpc(mika, 'publish_position', { p_session_id: id, p_seq: 1, p_lat: 16, p_lng: 120, p_accuracy_m: 5, p_speed_mps: 1, p_heading_deg: null, p_captured_at: new Date() })
@@ -44,7 +44,7 @@ describe('deleting an account', () => {
     expect(after.expenses).toEqual(before.expenses)
     expect(after.members!.find((m) => m.id === her)).toMatchObject({ name: 'Deleted member', active: false })
     expect(after).toMatchObject({ messages: [], vehicles: [], positions: [], sharing: [], packing: [{ assigneeId: null }] })
-    expect(JSON.stringify(after)).not.toMatch(/Mika|0917|Montero/)
+    expect(JSON.stringify(after)).not.toMatch(/Mika|0917-555|Montero/)
     expect(await count('auth.users where id = $1', mika)).toBe(0)
     expect(await count('public.profiles where id = $1', mika)).toBe(0)
     expect(await count('public.sharing_sessions where user_id = $1', mika)).toBe(0)
