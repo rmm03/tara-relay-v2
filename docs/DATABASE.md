@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL on Supabase. Migrations are in `web/supabase/migrations/`, applied in filename order. None has been deployed to a hosted project yet. After the first deployment, only add new files.
+PostgreSQL on Supabase. Migrations are in `web/supabase/migrations/`, applied in filename order. The first seven were applied to a hosted project on 2026-12-25, so **never edit them again**. Every change needs a new file.
 
 ## Access model
 
