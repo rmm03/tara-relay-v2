@@ -29,7 +29,7 @@ The Mapbox token must be a second one without a website restriction, because app
 
 The `mobile` workflow on GitHub runs for every pull request that changes `web/`:
 
-- **Android:** builds the app, signs in on an emulator, shares a location, locks the phone for 6.5 minutes and checks that positions never go stale. Then it stops sharing and checks that the position is gone.
+- **Android:** builds the app, signs in on an emulator, shares a location, locks the phone, restarts Google Play services, then waits 6.5 minutes and checks that positions never go stale. Then it stops sharing and checks that the position is gone.
 - **iPhone:** builds the app, opens the demo on a simulator and takes a screenshot. It does not test location.
 
 An emulator is not a phone. Battery savers on some Android brands close background apps. Test on real phones before relying on this.
