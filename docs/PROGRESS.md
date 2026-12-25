@@ -18,14 +18,15 @@
 
 ## 2026-12-25 · Hosted setup
 
-- The public site on Vercel runs the **demo**. Every merge to `main` publishes it.
-- Vercel previews are meant to run in **live** mode against the hosted Supabase project `tara-relay`, using Preview-only environment variables. The project is in London (`eu-west-2`). Consider Singapore before inviting real users, because a region cannot be changed later.
+- The public site, https://tara-relay-psi.vercel.app, runs in **live** mode against the hosted Supabase project `tara-relay`. The owner chose this for the phone test. Treat it as a test site. The sample trip is at `/demo`.
+- Every merge to `main` publishes the public site. Get the owner's approval before merging.
+- The Supabase project is in London (`eu-west-2`). Consider Singapore before inviting real users, because a region cannot be changed later.
 - All seven migrations are applied. Checked on the hosted project: every table has row-level security, no direct write access, signed-out requests are refused, and the photo bucket is private.
 - Do not run `supabase config push`. The local settings point at `127.0.0.1`.
 - Not verified on the hosted project: sign-in emails, a shared trip, photos, realtime and the map.
 - Still to do: schedule `private.purge_expired_tracking()`, and limit the Mapbox token to the site's addresses.
 
-**Next task.** Sign in on a preview, then run the two-phone test for M2.
+**Next task.** Sign in on the public site, then run the two-phone test for M2.
 
 ## 2026-12-25 · M5 and M6 · branch `feat/memories`
 
