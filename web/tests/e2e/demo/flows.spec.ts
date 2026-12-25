@@ -105,7 +105,7 @@ test('an offline SOS fails clearly and waits for the person to retry', async ({ 
   await page.getByRole('button', { name: 'Go offline' }).click()
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByText(/Offline. Reconnecting/)).toBeVisible()
-  await expect(page.getByRole('button', { name: /last seen/ })).toHaveCount(3)
+  await expect(page.getByRole('button', { name: /last known position/ })).toHaveCount(3)
   await page.getByRole('button', { name: 'SOS', exact: true }).click()
   await expect(page.getByRole('dialog')).toContainText('does not contact emergency services')
   await page.getByRole('button', { name: 'Post demo SOS' }).click()
@@ -176,4 +176,43 @@ test('a photo joins the album and the recap includes only what was picked', asyn
   await page.reload()
   await expect(page.getByRole('img', { name: 'Coffee stop (sample artwork)' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Sunset' })).toHaveCount(0)
+})
+
+test('a found place becomes a stop only after the person saves it, and demo places say they are samples', async ({ page }, info) => {
+  await page.goto('/demo?view=trip')
+  await page.getByRole('button', { name: /Find a stop/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Find a stop' })
+  await expect(sheet.getByLabel('Near')).toHaveValue('Rosario') // the next unvisited stop
+  await sheet.getByRole('button', { name: 'Coffee' }).click()
+  await expect(sheet.getByText('Sample results, not real places.')).toBeVisible()
+  await expect(sheet.getByRole('link')).toHaveCount(0)
+  await page.screenshot({ path: info.outputPath('find-stop.png') })
+  await sheet.getByRole('button', { name: 'Add Sample coffee shop 1 as a stop' }).click()
+  const form = page.getByRole('dialog', { name: 'Add stop' })
+  await expect(form.getByLabel('Location')).toHaveValue('Sample coffee shop 1')
+  await expect(form.getByLabel('Activity')).toHaveValue('Coffee break')
+  await expect(page.locator('main').getByText('Sample coffee shop 1')).toHaveCount(0)
+  await form.getByRole('button', { name: 'Save stop' }).click()
+  await expect(page.locator('main').getByText('Sample coffee shop 1')).toBeVisible()
+})
+
+test('nearby help puts calling first', async ({ page }) => {
+  await page.goto('/demo')
+  await page.getByRole('button', { name: 'Trip settings' }).click()
+  await page.getByRole('button', { name: /Safety center/ }).click()
+  await page.getByRole('button', { name: /Nearby help/ }).click()
+  await expect(page.getByText('In an emergency, call 911 first.')).toBeVisible()
+  await page.getByRole('button', { name: 'Hospital' }).click()
+  await expect(page.getByText('Sample hospital 1')).toBeVisible()
+})
+
+test('the app can be installed with real icons', async ({ page, request }) => {
+  await page.goto('/demo')
+  const manifest = (await (await request.get('/manifest.webmanifest')).json()) as { icons: { src: string }[] }
+  const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
+  for (const src of [...manifest.icons.map((i) => i.src), apple!]) {
+    const response = await request.get(src)
+    expect(response.ok(), src).toBe(true)
+    expect(response.headers()['content-type'], src).toMatch(/^image\//)
+  }
 })

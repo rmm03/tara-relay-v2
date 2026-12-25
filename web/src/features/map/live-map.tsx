@@ -4,17 +4,13 @@ import 'mapbox-gl/dist/mapbox-gl.css'
 import mapboxgl from 'mapbox-gl'
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Button } from '@/components/ui/button'
-import { ErrorText } from '@/components/ui/fields'
 import type { VehicleStatus } from '@/domain/convoy'
 import { canManageTrip } from '@/domain/permissions'
 import type { LatLng } from '@/domain/trip'
 import { useTrip } from '@/features/session/trip-context'
-import { useAction } from '@/hooks/use-action'
-import { planRoute, type RouteProposal } from '@/infrastructure/mapbox/plan-route'
-import { formatDistance, formatDuration } from '@/lib/format'
 import { isWide, placeLabels, type LabelSide } from './label-placement'
 import { MapControls } from './map-controls'
+import { RoutePlanner } from './route-planner'
 import { useSize } from './use-size'
 import { VehicleMarker } from './vehicle-marker'
 
@@ -119,25 +115,12 @@ function Anchor({ map, lng, lat, children }: { map: mapboxgl.Map; lng: number; l
 }
 
 function RoutePrompt({ token }: { token: string }) {
-  const { state, me, session } = useTrip()
-  const [proposal, setProposal] = useState<RouteProposal | null>(null)
-  const { run, pending, error } = useAction()
-  if (!canManageTrip(me) || state.trip.status === 'ended') return null
+  const { state: { trip }, me } = useTrip()
+  if (!canManageTrip(me) || trip.status === 'ended') return null
   return (
     <div className="absolute inset-x-4 top-16 z-[1] grid gap-2 rounded-2xl bg-surface p-3 text-sm shadow-lift wide:right-6 wide:left-auto wide:w-80">
-      {proposal ? (
-        <>
-          <p><b>{proposal.from}</b> to <b>{proposal.to}</b><br />{formatDistance(proposal.route.distanceM)} · {formatDuration(proposal.route.durationS * 1000)}</p>
-          <Button disabled={pending} onClick={() => run(() => session.convoy.saveRoute(proposal.route))}>Use this route</Button>
-          <Button variant="text" onClick={() => setProposal(null)}>Cancel</Button>
-        </>
-      ) : (
-        <>
-          <p>Plan the route to show arrival times and who is ahead or behind.</p>
-          <Button variant="soft" disabled={pending} onClick={() => run(async () => setProposal(await planRoute(token, state.trip.origin, state.trip.destination)))}>{pending ? 'Finding route…' : 'Plan route'}</Button>
-        </>
-      )}
-      <ErrorText>{error?.message}</ErrorText>
+      <p>Plan the route to show arrival times and who is ahead or behind.</p>
+      <RoutePlanner token={token} from={trip.origin} to={trip.destination} />
     </div>
   )
 }

@@ -20,9 +20,9 @@ For real accounts and shared trips on your own computer, start Docker, then:
 2. Copy `.env.example` to `.env.local`, set `NEXT_PUBLIC_APP_MODE=live`, and fill in those two values.
 3. Run `pnpm dev`. Sign-in codes arrive at [localhost:54324](http://localhost:54324), not in a real inbox.
 
-A Mapbox public token is optional. Without it the convoy list works, but not the live map.
+A Mapbox public token is optional. Without it the convoy list works, but not the live map, routes or nearby places.
 
-See [architecture and test commands](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md), [decisions](docs/DECISIONS.md) and [current progress](docs/PROGRESS.md). The rest of this file describes the original prototype.
+See [architecture and test commands](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md), [decisions](docs/DECISIONS.md), [operations](docs/OPERATIONS.md) and [current progress](docs/PROGRESS.md). The rest of this file describes the original prototype.
 
 ## Run the prototype
 

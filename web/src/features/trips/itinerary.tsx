@@ -1,7 +1,8 @@
 'use client'
 
-import { Calculator, Check, ChevronRight, Download, Flag, MapPin, Plus, Timer } from 'lucide-react'
+import { Calculator, Check, ChevronRight, Download, Flag, MapPin, Plus, Search, Timer } from 'lucide-react'
 import { Fragment, useState } from 'react'
+import type { PlaceKind } from '@/application/places'
 import { Button } from '@/components/ui/button'
 import { Card, Columns, Empty, Row, Stack } from '@/components/ui/card'
 import { ErrorText, Field } from '@/components/ui/fields'
@@ -9,24 +10,30 @@ import { Sheet } from '@/components/ui/sheet'
 import { parsePesos } from '@/domain/money'
 import { countdown, epochToZoned, sortStops, zonedToEpoch } from '@/domain/schedule'
 import type { Stop } from '@/domain/trip'
+import { NearbySheet } from '@/features/places/nearby-sheet'
+import { usePlaces } from '@/features/places/use-places'
 import { useNow, useTrip } from '@/features/session/trip-context'
 import { useAction } from '@/hooks/use-action'
 import { formatCash, formatDay } from '@/lib/format'
 import { saveFuel, useFuel } from './use-fuel'
 import { useSaveOffline } from './use-save-offline'
 
+const ACTIVITY: Partial<Record<PlaceKind, string>> = { fuel: 'Refuel', food: 'Meal', coffee: 'Coffee break', repair: 'Car repair' }
+
 export function Itinerary() {
   const { state } = useTrip()
   const { trip } = state
   const { estimate } = useFuel()
   const offline = useSaveOffline()
-  const [editing, setEditing] = useState<Stop | 'new' | null>(null)
+  const [editing, setEditing] = useState<{ stop: Stop | null; suggested?: Pick<Stop, 'name' | 'activity'> } | null>(null)
+  const [finding, setFinding] = useState(false)
+  const places = usePlaces()
   const [fuelOpen, setFuelOpen] = useState(false)
   const ended = trip.status === 'ended'
   const stops = sortStops(state.stops)
   return (
     <Columns>
-      <Card title="Stops" action={!ended && <Button variant="text" onClick={() => setEditing('new')}><Plus size={17} aria-hidden />Add stop</Button>}>
+      <Card title="Stops" action={!ended && <Button variant="text" onClick={() => setEditing({ stop: null })}><Plus size={17} aria-hidden />Add stop</Button>}>
         {stops.length === 0 && <Empty>No stops yet. Add where you will meet, eat or refuel.</Empty>}
         {stops.map((stop, i) => {
           const day = formatDay(stop.scheduledAt, trip.timeZone)
@@ -34,10 +41,11 @@ export function Itinerary() {
           return (
             <Fragment key={stop.id}>
               {newDay && <h3 className="pt-2 text-xs font-bold text-muted">{day}</h3>}
-              <StopRow stop={stop} last={i === stops.length - 1} onClick={ended ? undefined : () => setEditing(stop)} />
+              <StopRow stop={stop} last={i === stops.length - 1} onClick={ended ? undefined : () => setEditing({ stop })} />
             </Fragment>
           )
         })}
+        {!ended && places && <Row icon={Search} title="Find a stop" detail="Fuel, food, coffee and repair near your stops" onClick={() => setFinding(true)} />}
       </Card>
       <Stack>
         <Card title="Plan your drive">
@@ -48,7 +56,8 @@ export function Itinerary() {
           <a href="/saved" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-text">Open saved itinerary</a>
         </Card>
       </Stack>
-      {editing && <StopForm stop={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
+      {editing && <StopForm {...editing} onClose={() => setEditing(null)} />}
+      {finding && places && <NearbySheet finder={places} purpose="stops" onClose={() => setFinding(false)} onPick={(place, kind) => { setFinding(false); setEditing({ stop: null, suggested: { name: place.name.slice(0, 65), activity: ACTIVITY[kind] ?? '' } }) }} />}
       {fuelOpen && <FuelForm onClose={() => setFuelOpen(false)} />}
     </Columns>
   )
@@ -68,13 +77,13 @@ function Departure() {
   return <Row icon={Timer} title="Departure countdown" detail={left ? `${left.days}d ${left.hours}h ${left.minutes}m` : `Departed ${formatDay(trip.departAt, trip.timeZone)}, ${clock(trip.departAt)}`} />
 }
 
-function StopForm({ stop, onClose }: { stop: Stop | null; onClose: () => void }) {
+function StopForm({ stop, suggested, onClose }: { stop: Stop | null; suggested?: Pick<Stop, 'name' | 'activity'>; onClose: () => void }) {
   const { state, session } = useTrip()
   const { timeZone } = state.trip
   // The draft keeps the revision it started from. If someone else saves first, the server reports a conflict.
   const [draft, setDraft] = useState(() => {
     const at = stop?.scheduledAt ?? sortStops(state.stops).at(-1)?.scheduledAt ?? state.trip.departAt ?? session.now()
-    return { id: stop?.id ?? crypto.randomUUID(), revision: stop?.revision ?? 0, name: stop?.name ?? '', activity: stop?.activity ?? '', visited: stop?.visited ?? false, local: epochToZoned(at, timeZone) }
+    return { id: stop?.id ?? crypto.randomUUID(), revision: stop?.revision ?? 0, name: stop?.name ?? suggested?.name ?? '', activity: stop?.activity ?? suggested?.activity ?? '', visited: stop?.visited ?? false, local: epochToZoned(at, timeZone) }
   })
   const [requestId, setRequestId] = useState(() => crypto.randomUUID())
   const { run, pending, error } = useAction()

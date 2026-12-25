@@ -9,7 +9,7 @@ const inter = localFont({ src: './fonts/Inter.woff2', variable: '--font-inter', 
 export const metadata: Metadata = {
   title: 'TaraRelay • Road trips together',
   description: 'See your convoy, request a stop and settle up on Philippine road trips.',
-  icons: { icon: '/logo.svg' },
+  icons: { icon: '/logo.svg', apple: '/assets/apple-icon.png' },
   appleWebApp: { capable: true, title: 'TaraRelay' },
 }
 

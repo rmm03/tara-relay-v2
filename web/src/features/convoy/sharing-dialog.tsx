@@ -56,7 +56,7 @@ export function SharingDialog({ onClose }: { onClose: () => void }) {
               <li>Only members of this trip can see it: {others} other {others === 1 ? 'person' : 'people'} now, plus anyone who joins later.</li>
               <li>Only your latest position is kept, not a history.</li>
               <li>It stops when you press stop, leave, sign out, or the trip ends.</li>
-              <li>Keep this screen open. Your browser pauses updates when the phone locks.</li>
+              <li>Keep this screen open. The app tries to stop your phone from locking, which uses more battery. Updates pause if it locks or you switch apps.</li>
             </ul>
             <Select label="Stop automatically after" value={hours} onChange={(e) => setHours(e.target.value)} options={['2', '6', '12', '24'].map((h) => ({ value: h, label: `${h} hours` }))} />
             <Button disabled={pending} onClick={async () => { if (await run(() => session.convoy.startSharing(Number(hours)))) onClose() }}>{pending ? 'Starting…' : 'Share my location'}</Button>

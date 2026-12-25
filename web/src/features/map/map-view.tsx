@@ -84,14 +84,14 @@ function TripSheet() {
         <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-bold', status === 'Live' ? 'bg-good-pale text-good' : 'bg-sunken text-muted')}>{status}</span>
       </div>
 
-      <dl className="flex items-center justify-between gap-2 py-3 wide:border-b wide:border-line wide:py-5">
+      <div className="flex items-center justify-between gap-2 py-3 wide:border-b wide:border-line wide:py-5">
         <Stat label="Arrival" value={arriveAt === null ? '—' : <Unit text={clock(arriveAt)} />} />
         <Stat label="Remaining" value={arriveAt === null ? '—' : <Unit text={formatDuration(arriveAt - now)} />} />
         <button type="button" className="min-h-11 text-left" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
-          <dt className="flex items-center gap-1 text-[0.8rem] text-muted">Convoy <span className="wide:hidden">{expanded ? <ChevronDown size={13} /> : <ChevronUp size={13} />}</span></dt>
-          <dd className="text-[1.05rem] font-bold whitespace-nowrap"><Unit text={`${count} ${count === 1 ? 'vehicle' : 'vehicles'}`} /></dd>
+          <span className="flex items-center gap-1 text-[0.8rem] text-muted">Convoy <span className="wide:hidden">{expanded ? <ChevronDown size={13} /> : <ChevronUp size={13} />}</span></span>
+          <span className="block text-[1.05rem] font-bold whitespace-nowrap"><Unit text={`${count} ${count === 1 ? 'vehicle' : 'vehicles'}`} /></span>
         </button>
-      </dl>
+      </div>
 
       <div className={cn('min-h-0 overflow-y-auto border-t border-line py-2 wide:block wide:border-0', !expanded && 'hidden')}>
         <div className="flex items-center justify-between">
@@ -116,8 +116,8 @@ function TripSheet() {
 function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
-      <dt className="text-[0.8rem] text-muted">{label}</dt>
-      <dd className="text-[1.05rem] font-bold whitespace-nowrap">{value}</dd>
+      <p className="text-[0.8rem] text-muted">{label}</p>
+      <p className="text-[1.05rem] font-bold whitespace-nowrap">{value}</p>
     </div>
   )
 }
