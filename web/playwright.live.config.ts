@@ -13,7 +13,7 @@ process.env.TEST_SUPABASE_KEY = status.PUBLISHABLE_KEY
 process.env.TEST_MAIL_URL = status.MAILPIT_URL ?? status.INBUCKET_URL
 
 const PORT = 3200
-const env = { NEXT_DIST_DIR: '.next-live', NEXT_PUBLIC_APP_MODE: 'live', NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY ?? '', NEXT_PUBLIC_MAPBOX_TOKEN: '' }
+const env = { NEXT_DIST_DIR: '.next-live', NEXT_PUBLIC_APP_MODE: 'live', NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY ?? '', NEXT_PUBLIC_MAPBOX_TOKEN: process.env.TEST_MAPBOX_TOKEN ?? '' }
 
 export default defineConfig({
   testDir: 'tests/e2e/live',

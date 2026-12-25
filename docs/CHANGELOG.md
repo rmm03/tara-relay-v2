@@ -15,5 +15,8 @@
 - An invite link keeps its code while a new member signs up, and works in a tab that already has the app open.
 - `pnpm build` no longer fails after `pnpm dev` has run.
 
+- The live map draws on real Mapbox data. It was blank before.
+- Map labels stay on screen and off other cars and controls, and the map recenters when its size changes.
+
 ### Unchanged
 - The prototype in `dist/`.

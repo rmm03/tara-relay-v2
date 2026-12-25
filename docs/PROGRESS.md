@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | M0 Demo and shell | Done | |
 | M1 Identity and membership | Done locally | A hosted Supabase project |
-| M2 Tracking | Built, not complete | The Mapbox map and route planning have never run with a real token. No test on a real phone. |
+| M2 Tracking | Works with real Mapbox and emulated GPS, not complete | A test on two real phones, which needs an HTTPS address |
 | M3 Alerts and offline | Done locally | A hosted Supabase project |
 | M4 Planning | Partly built | Nearby places. Stops, packing, voting and fuel work. |
 | M5 Wallet | Built | Browser tests for custom splits and an excluded passenger. The rules have unit and database tests. |
@@ -15,6 +15,23 @@
 | M8 Hardening | Not started | |
 
 "Done locally" means proven against a local Supabase, not a hosted one.
+
+## 2026-12-25 · M2 live map · branch `feat/live-map`
+
+**Completed.** The map, geocoding and directions now run against the real Mapbox service. The first run showed a blank map although nothing reported an error. Fixed:
+- The map collapsed to zero height, because Mapbox's stylesheet overrode ours.
+- Name labels ran off the phone's edges. Both maps now share `web/src/features/map/label-placement.ts`, which picks a free side for each label.
+- The map did not recenter when its size changed, which could hide your car behind the desktop panel.
+- The trip sheet covered Mapbox's logo and credits. Mapbox's terms require them to be visible.
+- The route line covered place names.
+
+**Tests, all passing.** `pnpm test` 125, `pnpm test:e2e` 59, `pnpm test:e2e:live` 5, plus one test against real Mapbox. That one plans Dagupan to Baguio (75 km), puts two drivers on it, checks the labels, credits and route line on screen, and checks that stopping removes the marker. It is skipped unless `TEST_MAPBOX_TOKEN` is set, so GitHub Actions does not run it.
+
+**Not verified.** Real phones and real GPS. Mapbox failures such as a rejected token.
+
+**Known limit.** A saved route cannot be planned again from the app.
+
+**Next task: finish M2 on two phones.** Browsers share location only over HTTPS, so this needs a hosted Supabase project and an HTTPS preview of the app. Accept when both phones show both cars on the route, each with its own speed, and stopping sharing removes the marker on the other phone. Without those, take the M5 browser tests, then M6.
 
 ## 2026-12-25 · M0 to M3, parts of M4 and M5 · branch `feat/web-app`
 
@@ -40,7 +57,7 @@ The live tests cover joining, outsider access, edit conflicts, settlement, remov
 - An invite link was lost when a new member had to sign up first. GitHub Actions exposed this.
 
 **Not verified.**
-- Mapbox drawing, geocoding and directions. Only the response handling is tested, with sample data.
+- Mapbox drawing, geocoding and directions. Done later, see above.
 - Real phones: Android Chrome, iOS Safari, battery, lock screen, large system text. GPS was emulated.
 - A hosted Supabase project, real email delivery, and the GitHub Actions workflow.
 
@@ -53,8 +70,6 @@ The live tests cover joining, outsider access, edit conflicts, settlement, remov
 **Configuration.** See `web/.env.example`. Hosted Supabase also needs its own SMTP sender and the sign-in template from `web/supabase/templates/`.
 
 **Rollback.** Nothing is deployed. Demo mode needs no backend.
-
-**Next task: finish M2.** Add a Mapbox public token to `web/.env.local`, plan a route, and check the map on two real phones. Accept when both phones show both cars on the route, each with its own speed, and stopping sharing removes the marker on the other phone.
 
 ## Earlier · Prototype source export
 

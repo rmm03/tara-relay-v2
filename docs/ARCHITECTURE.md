@@ -52,5 +52,6 @@ Dependencies point inward. ESLint enforces this (`web/eslint.config.mjs`).
 | `pnpm test` | Domain, adapters, and every database function and policy on in-process PostgreSQL | Nothing |
 | `pnpm test:e2e` | Demo flows, five screen sizes, offline use | Chromium |
 | `pnpm test:e2e:live` | Separate signed-in people sharing a trip, and concurrent requests | Docker, `pnpm db:start` |
+| `TEST_MAPBOX_TOKEN=pk.… pnpm test:e2e:live mapbox` | The real map and route planning. Look at the screenshots in `test-results/` too. | The above, and a Mapbox public token |
 
 The in-process database has one connection, so it cannot show locking problems. Put those in `tests/e2e/live/concurrency.spec.ts`.
