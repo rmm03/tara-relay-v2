@@ -21,6 +21,8 @@ export function createRadio({ url, getToken }: Options): ManagedRadio {
   /** Changes on every join and leave, so an attempt overtaken by a newer one gives up. */
   let attempt = 0
   let wantsToTalk = false
+  /** Audio players on the page, by track. Kept here because LiveKit forgets them when a room closes. */
+  const players = new Map<object, HTMLMediaElement>()
   const listeners = new Set<() => void>()
   const set = (next: Partial<RadioView>) => {
     view = { ...view, ...next }
@@ -32,6 +34,8 @@ export function createRadio({ url, getToken }: Options): ManagedRadio {
     wantsToTalk = false
     const old = room
     room = null
+    players.forEach((player) => player.remove())
+    players.clear()
     void old?.disconnect()
   }
 
@@ -48,13 +52,19 @@ export function createRadio({ url, getToken }: Options): ManagedRadio {
       const showTalkers = () => { if (current()) set({ talkers: [...next.remoteParticipants.values()].filter((p) => p.isMicrophoneEnabled).map((p) => p.identity) }) }
       next
         .on(RoomEvent.TrackSubscribed, (track) => {
-          if (track.kind !== Track.Kind.Audio) return
-          const element = track.attach()
-          element.hidden = true
-          document.body.append(element)
+          if (track.kind !== Track.Kind.Audio || !current()) return
+          const player = track.attach()
+          player.hidden = true
+          document.body.append(player)
+          players.set(track, player)
           showTalkers()
         })
-        .on(RoomEvent.TrackUnsubscribed, (track) => { track.detach().forEach((element) => element.remove()); showTalkers() })
+        .on(RoomEvent.TrackUnsubscribed, (track) => {
+          track.detach()
+          players.get(track)?.remove()
+          players.delete(track)
+          showTalkers()
+        })
         .on(RoomEvent.TrackMuted, showTalkers)
         .on(RoomEvent.TrackUnmuted, showTalkers)
         .on(RoomEvent.ParticipantDisconnected, showTalkers)
