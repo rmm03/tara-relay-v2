@@ -24,6 +24,8 @@ const SUPABASE_STUB = `
   create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets (id), name text, owner_id text, unique (bucket_id, name));
   alter table storage.objects enable row level security;
   grant all on storage.objects to anon, authenticated;
+  create schema net; create table net.requests (url text, headers jsonb, body jsonb);
+  create function net.http_post(url text, headers jsonb, body jsonb) returns bigint language sql as $$ insert into net.requests values (url, headers, body) returning 1::bigint $$;
   create schema extensions; create extension pgcrypto schema extensions;
   create schema vault; create table vault.decrypted_secrets (name text, decrypted_secret text);
 `

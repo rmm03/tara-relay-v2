@@ -4,6 +4,7 @@ import { Map as MapIcon, QrCode } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Account, TripSummary } from '@/application/account'
 import { toAppError, type AppError } from '@/application/errors'
+import type { Push } from '@/application/push'
 import { Button } from '@/components/ui/button'
 import { Card, Empty, Row } from '@/components/ui/card'
 import { ErrorText, Field } from '@/components/ui/fields'
@@ -13,18 +14,21 @@ import { zonedToEpoch } from '@/domain/schedule'
 import type { Id } from '@/domain/trip'
 import { useAction } from '@/hooks/use-action'
 import { AccountPage } from './account-page'
+import { PushCard } from './push-card'
 
 const TIME_ZONE = 'Asia/Manila'
 const STATUS = { planning: 'Planning', active: 'Active', ended: 'Ended' } as const
 
 interface Props {
   account: Account
+  /** Null when this app has no notification keys. */
+  push: Push | null
   inviteCode: string
   onOpen: (id: Id) => void
   onSignOut: () => Promise<void>
 }
 
-export function Trips({ account, inviteCode, onOpen, onSignOut }: Props) {
+export function Trips({ account, push, inviteCode, onOpen, onSignOut }: Props) {
   const [data, setData] = useState<{ name: string | null; trips: TripSummary[] } | null>(null)
   const [error, setError] = useState<AppError | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -60,6 +64,7 @@ export function Trips({ account, inviteCode, onOpen, onSignOut }: Props) {
       </Card>
       <Button onClick={() => setDialog('create')}>Create trip</Button>
       <Button variant="soft" onClick={() => setDialog('join')}><QrCode size={18} aria-hidden />Join with code</Button>
+      {push && <PushCard push={push} />}
       <Button variant="text" onClick={onSignOut}>Sign out</Button>
       <Button variant="textDanger" onClick={() => setDialog('delete')}>Delete my account</Button>
       {dialog === 'delete' && <DeleteAccount account={account} onClose={() => setDialog(null)} />}

@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL on Supabase. Migrations are in `web/supabase/migrations/`, applied in filename order. The first eight were applied to a hosted project on 2026-12-25, so **never edit them again**. Every change needs a new file.
+PostgreSQL on Supabase. Migrations are in `web/supabase/migrations/`, applied in filename order. All of them, up to `..1000_push`, are applied to the hosted project, so **never edit them again**. Every change needs a new file.
 
 ## Access model
 
@@ -32,7 +32,8 @@ Leader and sweeper are driving roles on `vehicles` and give no extra access.
 | `..700_maintenance` | None | Cleanup jobs, run by `pg_cron` |
 | `..800_delete_account` | None | A null `trip_members.user_id` means the account was deleted. |
 | `..850_publish_token` | `private.publish_tokens` | Digest of the one token the Android service may publish with, per sharing session. |
-| `..900_voice` | None | Signs radio passes with keys from Supabase Vault. **Not applied to the hosted project yet.** |
+| `..900_voice` | None | Signs radio passes with keys from Supabase Vault. |
+| `..1000_push` | `push_devices` | Addresses for notifications. Nobody can read them through the API. |
 
 Trip-owned rows use composite foreign keys such as `(trip_id, member_id)`, so a row cannot point into another trip.
 

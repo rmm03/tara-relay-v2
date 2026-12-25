@@ -68,7 +68,18 @@ Off until all of these are done. Until then the button says "Voice not set up".
 
 1. Create a project at LiveKit Cloud, or run your own LiveKit server.
 2. In the Supabase dashboard, open **Vault** and add two secrets: `livekit_api_key` and `livekit_api_secret`. Never put them in Vercel or the code.
-3. Apply migration `..900_voice`.
+3. Check that migration `..900_voice` is applied. The hosted project has it.
 4. Set `NEXT_PUBLIC_LIVEKIT_URL` (`wss://…`) in Vercel and publish again.
 
 To test on Linux with a local Supabase running, run `sh tests/start-livekit.sh` in `web/`, then `TEST_LIVEKIT_URL=ws://127.0.0.1:7880 pnpm test:e2e:live voice`. GitHub does this for every pull request.
+
+## Alert notifications
+
+Work in Android, Mac and Windows browsers, and on iPhones once the site is added to the home screen. **Not in the Android and iOS apps yet**: those need Firebase and Apple keys. Off until all of these are done:
+
+1. In `web/`, run `pnpm exec web-push generate-vapid-keys`.
+2. In Vercel, set `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `NEXT_PUBLIC_SITE_URL`, and `PUSH_SECRET` (at least 32 random characters). Publish again.
+3. In Supabase Vault, add `push_url` (the site address plus `/api/push`) and `push_secret` (the same value as `PUSH_SECRET`).
+4. Check that migration `..1000_push` is applied. The hosted project has it.
+
+Changing the VAPID keys later turns notifications off for everyone until they turn them on again.

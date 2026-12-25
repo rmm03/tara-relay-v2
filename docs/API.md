@@ -23,6 +23,7 @@ The app calls PostgreSQL functions through Supabase (`POST /rest/v1/rpc/<name>`)
 | `publish_with_token` | Anyone holding the token, with no sign-in | As `publish_position`, for that session only. Takes the reading's age, not its time. Fails once sharing ends. |
 | `stop_sharing` | Member | Clears your marker |
 | `voice_token` | Member, trip not ended | A LiveKit pass for the trip's current radio room, valid 5 minutes to connect |
+| `save_push_device`, `remove_push_device` | Signed in | Your own device only, ten at most |
 | `send_message`, `ack_alert` | Member | Alerts composed over a minute ago are refused |
 | `save_stop`, `remove_stop`, `save_packing_item`, `remove_packing_item` | Member | Saves return the new revision |
 | `create_poll`, `cast_vote` | Member | One vote each, changeable |
@@ -50,3 +51,7 @@ Upload, download and delete through Supabase Storage, bucket `trip-photos`, with
 `planRoute` geocodes both ends and asks for driving directions. It runs only when an organizer presses **Plan route**. The result is stored on the trip and shared.
 
 `mapboxPlaces` searches one category within 15 km. It runs only when someone presses a place type. Results are never stored. Errors never include the request address, because it holds the token and coordinates.
+
+## Notifications
+
+A saved alert makes the database call `POST /api/push` on the app's own site, with a shared secret. That route encrypts and sends the notification to each device. It holds the sender, the alert and the trip name, never a location, and is dropped after 5 minutes.

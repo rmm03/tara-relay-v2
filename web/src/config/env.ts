@@ -6,6 +6,7 @@ const raw = {
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || undefined,
   supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || undefined,
   mapboxToken: process.env.NEXT_PUBLIC_MAPBOX_TOKEN || undefined,
+  vapidKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || undefined,
   voiceUrl: process.env.NEXT_PUBLIC_LIVEKIT_URL || undefined,
 }
 
@@ -16,6 +17,7 @@ const schema = z.discriminatedUnion('mode', [
     supabaseUrl: z.url(),
     supabaseKey: z.string().min(20).refine((key) => !key.startsWith('sb_secret_'), 'This is a secret key. Use the publishable key.'),
     mapboxToken: z.string().startsWith('pk.', 'Use a public token that starts with pk.').optional(),
+    vapidKey: z.string().min(80).optional(),
     voiceUrl: z.url({ protocol: /^wss?$/ }).optional(),
   }),
 ])
@@ -23,7 +25,7 @@ const schema = z.discriminatedUnion('mode', [
 export type Env = z.infer<typeof schema>
 
 const NAMES: Record<string, string> = {
-  mode: 'NEXT_PUBLIC_APP_MODE', supabaseUrl: 'NEXT_PUBLIC_SUPABASE_URL', supabaseKey: 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', mapboxToken: 'NEXT_PUBLIC_MAPBOX_TOKEN', voiceUrl: 'NEXT_PUBLIC_LIVEKIT_URL',
+  mode: 'NEXT_PUBLIC_APP_MODE', supabaseUrl: 'NEXT_PUBLIC_SUPABASE_URL', supabaseKey: 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', mapboxToken: 'NEXT_PUBLIC_MAPBOX_TOKEN', voiceUrl: 'NEXT_PUBLIC_LIVEKIT_URL', vapidKey: 'NEXT_PUBLIC_VAPID_PUBLIC_KEY',
 }
 
 /** Incomplete live settings are reported, never replaced with sample data. */

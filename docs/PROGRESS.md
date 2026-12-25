@@ -11,10 +11,24 @@
 | M4 Planning | Done locally | A check on the hosted site. Tolls are the person's own estimate. |
 | M5 Wallet | Done locally | A check on the hosted site |
 | M6 Memories | Done locally | A check with real phone photos |
-| M7 Voice, push, AI model | Not started | LiveKit, Firebase and OpenAI accounts. Takumi answers four questions without a model. |
-| M8 Hardening | Partly done | Real-device tests, alerting, background tracking |
+| M7 Voice, push, AI model | Built, switched off | A LiveKit account for voice. Keys for browser notifications. Firebase and Apple keys for notifications in the phone apps, not built. An OpenAI key for the optional AI model, not built: Takumi answers four questions without one. |
+| M8 Hardening | Partly done | Real-device tests, uptime alerts, store accounts and signing for the phone apps |
 
 "Done locally" means proven against a local Supabase, not a hosted one. **The app is not ready for real trips until the two-phone test passes.**
+
+## 2026-12-25 · M7 and M8 · branches `feat/mobile-apps`, `feat/voice`, `feat/push`
+
+**Completed.** Android and iOS apps with location sharing while locked ([MOBILE.md](MOBILE.md)). Convoy radio over LiveKit. Browser notifications for alerts. Setup for the last two is in [OPERATIONS.md](OPERATIONS.md); until then the app says voice is not set up and hides notifications.
+
+**Tests, on GitHub.** The Android app shared a location on Android 14 and 16 emulators, locked for 6.5 minutes with the app's page closed on purpose and Google Play services restarted 13 times. The oldest position seen was 16 seconds old. The reopened app found the service still sharing and stopped it. The iPhone app was only built and opened in the simulator. Three people on the radio heard real sound only while the button was held, and a removed person heard nothing. Notifications are tested up to the browser's push service.
+
+**Schema.** `..850_publish_token`, `..900_voice`, `..1000_push`. All applied to the hosted project on 2026-12-26. Voice and notifications stay off until their keys are set.
+
+**Not verified.** Anything on a real phone: location with battery savers on, iPhone location at all, sound through a phone speaker, and delivery of a notification.
+
+**Merge order.** `feat/delete-account`, `feat/mobile-apps`, `feat/voice`, `feat/push`. Each builds on the one before.
+
+**Next task.** The two-phone test for M2, then install the Android test build on a real phone, share a location, lock it for 30 minutes and watch from another phone. Accept when the position never goes stale while moving.
 
 ## 2026-12-25 · M8 account deletion · branch `feat/delete-account`
 

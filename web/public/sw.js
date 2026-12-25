@@ -60,3 +60,19 @@ async function cacheFirst(request) {
   if (response.ok) await cache.put(request, response.clone())
   return response
 }
+
+// Alerts from a trip, sent while the app is closed. Browsers require one visible notification per push.
+self.addEventListener('push', (event) => {
+  const { id, title, body, urgent } = event.data.json()
+  event.waitUntil(self.registration.showNotification(title, { body, tag: id, icon: '/assets/icon-192.png', requireInteraction: urgent }))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(
+    (async () => {
+      const [open] = await self.clients.matchAll({ type: 'window' })
+      await (open ? open.focus() : self.clients.openWindow('/'))
+    })(),
+  )
+})
