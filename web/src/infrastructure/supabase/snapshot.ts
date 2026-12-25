@@ -29,6 +29,7 @@ const snapshotSchema = z.object({
   messages: z.array(z.object({ id, authorId: id, text: z.string(), alert: z.enum(ALERT_KINDS).nullable(), sentAt: epoch, acknowledgedBy: z.array(id) })),
   expenses: z.array(z.object({ id, name: z.string(), category: z.enum(EXPENSE_CATEGORIES), payerId: id, amount: z.number().int(), revision: z.number(), shares: z.record(id, z.number().int()) })),
   settlements: z.array(z.object({ id, fromId: id, toId: id, amount: z.number().int(), confirmed: z.boolean() })),
+  photos: z.array(z.object({ id, authorId: id, caption: z.string(), place: z.string().nullable(), addedAt: epoch })),
 })
 
 /** Null means the trip does not exist for this user. */

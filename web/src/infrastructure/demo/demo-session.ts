@@ -19,6 +19,8 @@ export function createDemoSession({ elapsed = sinceNow(), storage = null }: Opti
   let connection: TripView['connection'] = 'online'
   let tick = 0
   const listeners = new Set<() => void>()
+  /** Added photos stay in memory and are gone after a reload. */
+  const files = new Map<string, Blob>()
   const replies = new Set<ReturnType<typeof setTimeout>>()
   const now = (): EpochMs => DEMO_START + elapsed()
   let view: TripView
@@ -49,7 +51,7 @@ export function createDemoSession({ elapsed = sinceNow(), storage = null }: Opti
     if (connection === 'offline') throw new AppError('NETWORK')
     state = { ...state, ...update(state) }
     try {
-      storage?.setItem(STORAGE_KEY, JSON.stringify({ ...state, positions: {} }))
+      storage?.setItem(STORAGE_KEY, JSON.stringify({ ...state, positions: {}, photos: state.photos.filter((p) => !files.has(p.id)) }))
     } catch {
       // Storage full or blocked: the demo keeps working for this visit.
     }
@@ -148,6 +150,15 @@ export function createDemoSession({ elapsed = sinceNow(), storage = null }: Opti
       voidExpense: (id) => act((s) => ({ expenses: without(s.expenses, id) })),
       recordSettlement: (id, toId, amount) => act((s) => ({ settlements: [...without(s.settlements, id), { id, fromId: s.meId, toId, amount, confirmed: false }] })),
       confirmSettlement: (id) => act((s) => ({ settlements: s.settlements.map((x) => (x.id === id ? { ...x, confirmed: true } : x)) })),
+    },
+    album: {
+      async add({ id, caption, place }, file) {
+        if (connection === 'offline') throw new AppError('NETWORK')
+        files.set(id, file)
+        change((s) => ({ photos: [{ id, authorId: s.meId, caption, place, addedAt: now() }, ...without(s.photos, id)] }))
+      },
+      remove: (id) => act((s) => ({ photos: without(s.photos, id) })),
+      load: async (id) => files.get(id) ?? null,
     },
   }
 }

@@ -1,10 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { AppError, toAppError } from '@/application/errors'
 import { startLocationPublisher } from '@/application/location-publisher'
-import type { LocationReading, LocationSource, PublisherStatus, TripSession, TripState, TripView } from '@/application/trip-session'
+import { MAX_PHOTOS_EACH, type LocationReading, type LocationSource, type PublisherStatus, type TripSession, type TripState, type TripView } from '@/application/trip-session'
 import { supersedes } from '@/domain/tracking'
 import type { Id, PositionFix } from '@/domain/trip'
 import { rpc } from './client'
+import { photoFiles } from './photo-files'
 import { parseSnapshot } from './snapshot'
 
 /** Bursts of change hints collapse into one refetch per window. */
@@ -23,6 +24,7 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
   let applied = 0
   let scheduled: ReturnType<typeof setTimeout> | null = null
   const listeners = new Set<() => void>()
+  const files = photoFiles(client, tripId)
   const now = () => Date.now() + clockOffset
 
   const set = (next: Partial<TripView>) => {
@@ -43,6 +45,7 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
       const snapshot = parseSnapshot(await rpc(client, 'get_trip_snapshot', { p_trip_id: tripId }))
       if (closed || request < applied) return // a newer answer already landed
       applied = request
+      files.keepOnly(new Set(snapshot?.state.photos.map((p) => p.id)))
       if (!snapshot) {
         stopPublisher()
         return set({ state: null, accessLost: true, connection: 'online' })
@@ -182,6 +185,20 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
       voidExpense: (id, revision) => run('void_expense', { p_id: id, p_expected_revision: revision }),
       recordSettlement: (id, toId, amount) => run('record_settlement', { p_id: id, p_to_id: toId, p_amount: amount }),
       confirmSettlement: (id) => run('confirm_settlement', { p_id: id }),
+    },
+    album: {
+      async add({ id, caption, place }, file) {
+        const { photos = [], meId } = view.state ?? {}
+        if (photos.filter((p) => p.authorId === meId).length >= MAX_PHOTOS_EACH) throw new AppError('ALBUM_FULL')
+        await files.upload(id, file)
+        await run('add_photo', { p_id: id, p_caption: caption, p_place: place })
+      },
+      async remove(id) {
+        // The file goes first; the database refuses to drop the entry while it exists.
+        await files.remove(id)
+        await run('remove_photo', { p_id: id })
+      },
+      load: files.load,
     },
   }
 }

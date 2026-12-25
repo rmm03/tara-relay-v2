@@ -41,7 +41,9 @@ language sql stable security invoker set search_path = '' as $$
         'shares', (select jsonb_object_agg(s.member_id, s.amount) from public.expense_shares s where s.expense_id = e.id)) order by e.created_at, e.id), '[]')
       from public.expenses e where e.trip_id = t.id and e.voided_at is null),
     'settlements', (select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'fromId', s.from_id, 'toId', s.to_id, 'amount', s.amount, 'confirmed', s.confirmed_at is not null) order by s.created_at, s.id), '[]')
-      from public.settlements s where s.trip_id = t.id)
+      from public.settlements s where s.trip_id = t.id),
+    'photos', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'authorId', p.author_id, 'caption', p.caption, 'place', p.place, 'addedAt', private.ms(p.created_at)) order by p.created_at desc, p.id), '[]')
+      from public.photos p where p.trip_id = t.id)
   )
   from public.trips t where t.id = p_trip_id
 $$;
@@ -67,7 +69,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['trips', 'trip_members', 'vehicles', 'sharing_sessions', 'vehicle_positions', 'messages', 'acknowledgements',
-                           'stops', 'packing_items', 'polls', 'votes', 'expenses', 'settlements'] loop
+                           'stops', 'packing_items', 'polls', 'votes', 'expenses', 'settlements', 'photos'] loop
     execute format('create trigger hint_trip_changed after insert or update or delete on public.%I for each row execute function private.hint_trip_changed()', t);
   end loop;
 end $$;

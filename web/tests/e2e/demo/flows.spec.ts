@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { photoWithLocation } from '../photo'
 
 test('opens with no keys, no external traffic and five working tabs', async ({ page, baseURL }) => {
   const external: string[] = []
@@ -140,4 +141,39 @@ test('dark mode keeps text readable', async ({ page }) => {
   const [bg, fg] = await page.evaluate(() => { const s = getComputedStyle(document.body); return [s.backgroundColor, s.color] })
   expect([bg, fg]).toEqual(['rgb(14, 20, 36)', 'rgb(238, 242, 252)'])
   await page.screenshot({ path: test.info().outputPath('dark-home.png') })
+})
+
+test('a photo joins the album and the recap includes only what was picked', async ({ page }, info) => {
+  await page.addInitScript(() => {
+    const shared: unknown[] = []
+    Object.assign(window, { shared })
+    Object.defineProperty(navigator, 'canShare', { value: () => true })
+    Object.defineProperty(navigator, 'share', { value: async ({ text, files = [] }: ShareData) => { shared.push({ text, files: files.map((f) => f.type) }) } })
+  })
+  await page.goto('/demo?view=trip&tab=memories')
+  await expect(page.getByRole('img', { name: 'Coffee stop (sample artwork)' })).toBeVisible()
+  await page.getByLabel('Choose a photo').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not a photo') })
+  await expect(page.getByRole('alert').filter({ hasText: 'could not be used' })).toBeVisible()
+  await page.getByLabel('Choose a photo').setInputFiles(await photoWithLocation(page))
+  await page.getByLabel('Caption (optional)').fill('Sunset')
+  await page.getByRole('button', { name: 'Add to album' }).click()
+  await expect(page.getByRole('img', { name: 'Sunset' })).toBeVisible()
+
+  await page.screenshot({ path: info.outputPath('album.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Create recap' }).click()
+  const preview = page.getByRole('region', { name: 'Recap preview' })
+  await expect(preview).toContainText('76 km planned')
+  await expect(preview).not.toContainText(/Sison|spent|photo/)
+  await expect(page.getByRole('checkbox', { name: /Coffee stop/ })).toHaveCount(0) // someone else's photo
+  await page.getByRole('checkbox', { name: 'Sison' }).check()
+  await page.getByRole('checkbox', { name: 'Include Sunset' }).check()
+  await expect(preview).toContainText('Stops: Sison')
+  await expect(preview).toContainText('With 1 photo')
+  await page.screenshot({ path: info.outputPath('recap.png') })
+  await page.getByRole('button', { name: 'Share…' }).click()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared: unknown[] }).shared)).toEqual([{ text: expect.stringContaining('Stops: Sison'), files: ['image/jpeg'] }])
+  await page.getByRole('button', { name: 'Close' }).click()
+  await page.reload()
+  await expect(page.getByRole('img', { name: 'Coffee stop (sample artwork)' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Sunset' })).toHaveCount(0)
 })

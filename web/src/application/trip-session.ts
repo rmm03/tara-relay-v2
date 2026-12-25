@@ -1,5 +1,5 @@
 import type {
-  AlertKind, Centavos, ConvoyRole, EpochMs, Expense, Id, LatLng, Member, MemberRole, Message, PackingItem, Poll, PositionFix, Route, Settlement, SharingSession, Stop, Trip, Vehicle,
+  AlertKind, Centavos, ConvoyRole, EpochMs, Expense, Id, LatLng, Member, MemberRole, Message, PackingItem, Photo, Poll, PositionFix, Route, Settlement, SharingSession, Stop, Trip, Vehicle,
 } from '@/domain/trip'
 
 export interface TripState {
@@ -16,6 +16,8 @@ export interface TripState {
   messages: Message[]
   expenses: Expense[]
   settlements: Settlement[]
+  /** Newest first. The images themselves load separately. */
+  photos: Photo[]
 }
 
 export type Connection = 'connecting' | 'online' | 'offline'
@@ -61,6 +63,7 @@ export interface TripSession {
   readonly chat: ChatActions
   readonly plan: PlanActions
   readonly wallet: WalletActions
+  readonly album: AlbumActions
 }
 
 export type PlannedRoute = Omit<Route, 'revision'>
@@ -106,6 +109,16 @@ export interface WalletActions {
   voidExpense(id: Id, revision: number): Promise<void>
   recordSettlement(id: Id, toId: Id, amount: Centavos): Promise<void>
   confirmSettlement(id: Id): Promise<void>
+}
+
+export const MAX_PHOTOS_EACH = 200
+
+export interface AlbumActions {
+  /** Expects a file already stripped of its metadata. */
+  add(photo: Pick<Photo, 'id' | 'caption' | 'place'>, file: Blob): Promise<void>
+  remove(id: Id): Promise<void>
+  /** Null when there is no image, because it was removed or is a demo sample. */
+  load(id: Id): Promise<Blob | null>
 }
 
 /** Raw reading from a positioning device. */

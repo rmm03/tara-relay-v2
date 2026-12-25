@@ -17,6 +17,8 @@ const MESSAGES = {
   POLL_CLOSED: 'This vote has closed.',
   SHARES_MISMATCH: 'The shares must add up to the full amount.',
   INVALID_PARTICIPANT: 'Someone in this split is no longer on the trip.',
+  INVALID_PHOTO: 'That file could not be used. Choose a JPEG or PNG photo under 30 MB.',
+  ALBUM_FULL: 'You have reached the limit of 200 photos on this trip. Remove some to add more.',
   UNKNOWN: 'Something went wrong. Try again.',
 } as const
 

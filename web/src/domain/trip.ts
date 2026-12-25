@@ -139,6 +139,15 @@ export interface Expense {
   revision: number
 }
 
+export interface Photo {
+  id: Id
+  authorId: Id
+  caption: string
+  /** Chosen by the author. Never read from the image. */
+  place: string | null
+  addedAt: EpochMs
+}
+
 export interface Settlement {
   id: Id
   fromId: Id

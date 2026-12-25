@@ -94,7 +94,7 @@ describe('invitations', () => {
 })
 
 describe('isolation', () => {
-  const tables = ['trips', 'trip_members', 'vehicles', 'sharing_sessions', 'vehicle_positions', 'messages', 'acknowledgements', 'stops', 'packing_items', 'polls', 'poll_options', 'votes', 'expenses', 'expense_shares', 'settlements']
+  const tables = ['trips', 'trip_members', 'vehicles', 'sharing_sessions', 'vehicle_positions', 'messages', 'acknowledgements', 'stops', 'packing_items', 'polls', 'poll_options', 'votes', 'expenses', 'expense_shares', 'settlements', 'photos']
 
   async function fill() {
     const [me, her] = [await t.memberId(trip, owner), await t.memberId(trip, mika)]
@@ -110,6 +110,9 @@ describe('isolation', () => {
     await t.rpc(mika, 'cast_vote', { p_trip_id: trip, p_poll_id: poll, p_option_id: option!.id })
     await t.rpc(owner, 'save_expense', { p_trip_id: trip, p_id: randomUUID(), p_name: 'Gas', p_category: 'Fuel', p_payer_id: me, p_amount: 100, p_shares: { [me]: 50, [her]: 50 }, p_expected_revision: 0, p_request_id: randomUUID() })
     await t.rpc(mika, 'record_settlement', { p_trip_id: trip, p_id: randomUUID(), p_to_id: me, p_amount: 50 })
+    const photo = randomUUID()
+    await t.as(owner, `insert into storage.objects (bucket_id, name, owner_id) values ('trip-photos', $1, $2)`, [`${trip}/${photo}.jpg`, owner])
+    await t.rpc(owner, 'add_photo', { p_trip_id: trip, p_id: photo })
     return { session: session.id, alert }
   }
   const visible = async (user: string) => {

@@ -40,5 +40,9 @@ export function demoState(): TripState {
     ],
     expenses: baguio.expenses.map((e) => ({ id: e.id, name: e.name, category: EXPENSE_CATEGORY[e.id]!, payerId: e.payer, amount: e.amountCentavos, shares: splitEqually(e.amountCentavos, baguio.participants), revision: 1 })),
     settlements: [],
+    photos: [
+      { id: 'sample-sison', authorId: 'mika', caption: 'Coffee stop', place: 'Sison', addedAt: at('07:52') },
+      { id: 'sample-dagupan', authorId: 'carlo', caption: 'Ready to roll', place: 'Dagupan', addedAt: at('06:24') },
+    ],
   }
 }

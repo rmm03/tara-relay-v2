@@ -6,6 +6,8 @@ export interface Person {
   page: Page
   context: BrowserContext
   tab: (name: 'Home' | 'Map' | 'Trip' | 'Wallet' | 'Connect') => Promise<void>
+  /** This person's current access token, for checking the API without the UI. */
+  token: () => Promise<string>
   /** Calls the API directly as this person, bypassing the UI. */
   api: (fn: string, args: Record<string, unknown>) => Promise<unknown>
   drive: (at: { lat: number; lng: number; speed: number }) => Promise<void>
@@ -37,13 +39,13 @@ export async function signIn(browser: Browser, name: string, path = '/', options
   await page.getByLabel('Your name').fill(name)
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('heading', { name: `Hi, ${name}` })).toBeVisible()
+  const token = () => page.evaluate(() => { const key = Object.keys(localStorage).find((k) => k.endsWith('-auth-token'))!; return (JSON.parse(localStorage.getItem(key)!) as { access_token: string }).access_token })
   const cdp = await context.newCDPSession(page)
   return {
-    name, page, context,
+    name, page, context, token,
     tab: (tab) => page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: tab }).click(),
     async api(fn, args) {
-      const token = await page.evaluate(() => { const key = Object.keys(localStorage).find((k) => k.endsWith('-auth-token'))!; return (JSON.parse(localStorage.getItem(key)!) as { access_token: string }).access_token })
-      const response = await fetch(`${process.env.TEST_SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: process.env.TEST_SUPABASE_KEY!, authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(args) })
+      const response = await fetch(`${process.env.TEST_SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: process.env.TEST_SUPABASE_KEY!, authorization: `Bearer ${await token()}`, 'content-type': 'application/json' }, body: JSON.stringify(args) })
       const text = await response.text()
       return text ? JSON.parse(text) : null
     },
