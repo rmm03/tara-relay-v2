@@ -29,13 +29,13 @@
 
 **Tests, all passing.** `pnpm test` 141, `pnpm test:e2e` 67, `pnpm test:e2e:live` 7, plus 2 against real Mapbox. New: every screen and the main dialogs pass automated WCAG AA checks in light and dark. A backup was restored to a wiped local database with matching counts. `pnpm audit --prod` found nothing.
 
-**Schema.** New `20261225000700_maintenance.sql` schedules `private.purge_expired_tracking()`. It is **not applied to the hosted project**. The app works without it: expired positions are already unreadable.
+**Schema.** New `20261225000700_maintenance.sql` schedules `private.purge_expired_tracking()`. Applied to the hosted project on 2026-12-25.
 
 **Hosted setup.**
 - The public site, https://tara-relay-psi.vercel.app, runs in **live** mode against the hosted Supabase project `tara-relay`. The owner chose this for the phone test. The sample trip is at `/demo`.
 - Every merge to `main` publishes it. Get the owner's approval before merging.
 - The project is in London (`eu-west-2`). Consider Singapore before inviting real users, because a region cannot be changed later.
-- The first seven migrations are applied. Every table has row-level security and no direct write access, signed-out requests are refused, and the photo bucket is private.
+- All eight migrations are applied. Every table has row-level security and no direct write access, signed-out requests are refused, and the photo bucket is private.
 - Emailed codes work for new and returning people. Two people joined one trip and each added a vehicle.
 - Not verified there: location sharing, alerts, photos, wallet, realtime and the map.
 

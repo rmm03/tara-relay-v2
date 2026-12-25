@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL on Supabase. Migrations are in `web/supabase/migrations/`, applied in filename order. The first seven were applied to a hosted project on 2026-12-25, so **never edit them again**. Every change needs a new file.
+PostgreSQL on Supabase. Migrations are in `web/supabase/migrations/`, applied in filename order. All eight were applied to a hosted project on 2026-12-25, so **never edit them again**. Every change needs a new file.
 
 ## Access model
 
@@ -35,7 +35,7 @@ Trip-owned rows use composite foreign keys such as `(trip_id, member_id)`, so a 
 
 ## Rules worth knowing
 
-- **Location expiry is in the read policy.** An expired position is unreadable even if no cleanup job runs. `private.purge_expired_tracking()` deletes expired rows from disk every 10 minutes, once `..700_maintenance` is applied.
+- **Location expiry is in the read policy.** An expired position is unreadable even if no cleanup job runs. `private.purge_expired_tracking()` deletes expired rows from disk every 10 minutes.
 - **Locking.** `require_open_trip` takes a shared lock on the trip. A function that also updates the trip, roles or membership must call `private.lock_trip` first, or two simultaneous callers deadlock.
 - **Retries.** Creates use client ids. Edits store `last_request_id`, so replaying a saved edit succeeds instead of reporting a conflict.
 - **`join_trip` returns its error** instead of raising it. Raising would roll back the failed-attempt row used for rate limiting (8 failures in 10 minutes).
