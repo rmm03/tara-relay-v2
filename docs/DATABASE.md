@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL on Supabase. Migrations are in `web/supabase/migrations/`, applied in filename order. None has been deployed to a hosted project yet. After the first deployment, only add new files.
+PostgreSQL on Supabase. Migrations are in `web/supabase/migrations/`, applied in filename order. The first seven were applied to a hosted project on 2026-12-25, so **never edit them again**. Every change needs a new file.
 
 ## Access model
 
@@ -29,15 +29,16 @@ Leader and sweeper are driving roles on `vehicles` and give no extra access.
 | `..500_wallet` | `expenses`, `expense_shares`, `settlements`, `private.expense_history` | Centavos. Every replaced version is archived. |
 | `..550_photos` | `photos` | Files are in the private `trip-photos` bucket as `<trip>/<photo>.jpg` |
 | `..600_sync` | None | Snapshot function and realtime hints |
+| `..700_maintenance` | None | Cleanup jobs, run by `pg_cron` |
 
 Trip-owned rows use composite foreign keys such as `(trip_id, member_id)`, so a row cannot point into another trip.
 
 ## Rules worth knowing
 
-- **Location expiry is in the read policy.** An expired position is unreadable even if no cleanup job runs. `private.purge_expired_tracking()` deletes expired rows from disk. Schedule it (for example with `pg_cron`, every 10 minutes) when you deploy; nothing schedules it today.
+- **Location expiry is in the read policy.** An expired position is unreadable even if no cleanup job runs. `private.purge_expired_tracking()` deletes expired rows from disk every 10 minutes, once `..700_maintenance` is applied.
 - **Locking.** `require_open_trip` takes a shared lock on the trip. A function that also updates the trip, roles or membership must call `private.lock_trip` first, or two simultaneous callers deadlock.
 - **Retries.** Creates use client ids. Edits store `last_request_id`, so replaying a saved edit succeeds instead of reporting a conflict.
 - **`join_trip` returns its error** instead of raising it. Raising would roll back the failed-attempt row used for rate limiting (8 failures in 10 minutes).
 - **New functions need an explicit grant.** Default execute rights are revoked, both globally and for `public`.
 - **Photos are checked on every read.** A file is visible to current members once it is in the album, and to its uploader before that. Do not create signed links: they keep working after someone is removed. The client deletes the file first, and `remove_photo` refuses while it still exists.
-- **PostGIS is not enabled.** Nothing needs a spatial query yet. Add it with nearby-place search.
+- **PostGIS is not enabled.** Nothing needs a spatial query. Mapbox answers nearby-place searches.

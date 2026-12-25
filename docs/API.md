@@ -43,3 +43,5 @@ Upload, download and delete through Supabase Storage, bucket `trip-photos`, with
 ## Mapbox
 
 `planRoute` geocodes both ends and asks for driving directions. It runs only when an organizer presses **Plan route**. The result is stored on the trip and shared.
+
+`mapboxPlaces` searches one category within 15 km. It runs only when someone presses a place type. Results are never stored. Errors never include the request address, because it holds the token and coordinates.

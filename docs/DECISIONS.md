@@ -10,7 +10,7 @@ Newest first. Each entry says what would change it.
 4. **Sign in with an emailed code.** No passwords to store, and it works when the email opens on another device.
 5. **The invite code sits after `#` in the link.** Browsers do not send that part, so it stays out of server logs.
 6. **Takumi uses plain functions, no model.** The four supported questions have exact answers. Add OpenAI when people ask things these cannot answer.
-7. **Voice, push and nearby places are visibly unavailable in live mode.** Each needs a service that is not set up. Faking them would break the safety rules.
+7. **Voice and push are visibly unavailable in live mode.** Each needs a service that is not set up. Faking them would break the safety rules.
 8. **Libraries from the requested stack not installed yet:**
 
    | Library | Why not yet |
@@ -26,6 +26,8 @@ Newest first. Each entry says what would change it.
 
 12. **Photos have no links.** The app downloads each file with the member's own access. A signed link would keep working after someone is removed. The cost is no shared caching.
 13. **Recaps are not stored.** They are built on the device and sent from there, so there is no public page to protect or take down. People can include only their own photos.
+14. **Places come from Mapbox, on request only.** The token was already there, and test searches around Baguio, Rosario and Sison returned real places. A search around the person sends a position rounded to about 100 m. Mapbox allows only temporary use of results, so a stop keeps just the name the person saves, without coordinates.
+15. **Directions open in Google Maps.** The app shows the convoy; it is not turn-by-turn navigation.
 
 ## Phases and milestones
 

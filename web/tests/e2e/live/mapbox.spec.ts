@@ -86,3 +86,38 @@ test('two drivers see each other on a real planned route', async ({ browser }, i
   expect(mine.x).toBeLessThan(1200)
   expect(problems).toEqual([])
 })
+
+test('an organizer finds real places near a stop and plans the route again', async ({ browser }, info) => {
+  const owner = await signIn(browser, 'Reymark')
+  await owner.context.grantPermissions(['geolocation'])
+  await createTrip(owner)
+  const { page } = owner
+  await page.getByRole('button', { name: 'Trip settings' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /Plan route/ }).click()
+  await page.getByLabel('From').fill('Rosario, La Union')
+  await page.getByRole('dialog').getByRole('button', { name: 'Plan route' }).click()
+  await expect(page.getByRole('dialog')).toContainText(/Rosario.*La Union/)
+  await page.getByRole('button', { name: 'Use this route' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+
+  await owner.tab('Trip')
+  await page.getByRole('button', { name: /Find a stop/ }).click()
+  for (const kind of ['Fuel', 'Food', 'Coffee', 'Car repair']) {
+    await page.getByRole('button', { name: kind, exact: true }).click()
+    await expect(page.getByRole('link', { name: /^Directions to/ }).first()).toBeVisible()
+    console.log(kind, await page.getByRole('link', { name: /^Directions to/ }).count())
+    await page.waitForTimeout(500)
+  }
+  await page.screenshot({ path: info.outputPath('places.png') })
+  await page.getByRole('button', { name: /as a stop$/ }).first().click()
+  await page.getByRole('button', { name: 'Save stop' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+
+  await owner.drive({ lat: 16.4023, lng: 120.596, speed: 0 })
+  await page.getByRole('button', { name: 'Trip settings' }).click()
+  await page.getByRole('button', { name: /Safety center/ }).click()
+  await page.getByRole('button', { name: /Nearby help/ }).click()
+  await page.getByRole('button', { name: 'Hospital' }).click()
+  await expect(page.getByRole('link', { name: /Directions to Baguio General Hospital/ }).first()).toBeVisible()
+  await page.screenshot({ path: info.outputPath('help.png') })
+})

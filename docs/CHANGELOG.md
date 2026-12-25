@@ -8,6 +8,8 @@
 - Unit, database, browser and multi-user tests, plus a GitHub Actions workflow.
 
 - Private trip album, travel timeline and a recap that includes only what you pick.
+- Find real fuel, food, coffee and repair stops, and nearby hospitals and police.
+- Plan a saved route again. The screen stays on while sharing. A recovery screen after a crash. Home-screen icons.
 
 ### Changed from the prototype
 - One vote per person, stops with dates, expenses split among chosen people, and settlement that needs confirmation.
@@ -15,6 +17,7 @@
 
 ### Fixed
 - An invite link keeps its code while a new member signs up, and works in a tab that already has the app open.
+- Screen readers can read the trip summary, and vehicle markers are announced as they are labelled.
 - `pnpm build` no longer fails after `pnpm dev` has run.
 
 - The live map draws on real Mapbox data. It was blank before.

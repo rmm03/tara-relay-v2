@@ -9,11 +9,13 @@ import { formatAge, initials } from '@/lib/format'
 import { unseenAlerts } from '@/features/connect/notifications-dialog'
 import { ConnectView } from '@/features/connect/connect-view'
 import { useOutbox } from '@/features/connect/use-outbox'
+import { useSharing } from '@/features/convoy/sharing-dialog'
 import { useGapAlert } from '@/features/convoy/use-gap-alert'
 import { MapView } from '@/features/map/map-view'
 import { HomeView } from '@/features/trips/home-view'
 import { TripPlanView, SECTIONS, type Section } from '@/features/trips/trip-plan-view'
 import { WalletView } from '@/features/wallet/wallet-view'
+import { useWakeLock } from '@/hooks/use-wake-lock'
 import { Dialogs, type DialogName } from './dialogs'
 import { TripProvider, useNow, useTrip, useTripView } from './trip-context'
 
@@ -60,6 +62,7 @@ function Shell({ dialog, setDialog, onExit }: { dialog: DialogName | null; setDi
   const [{ tab, section }, setPlace] = useState(initialPlace)
   const [triggerKm, setTriggerKm] = useState(2)
   const notice = useGapAlert(triggerKm)
+  useWakeLock(useSharing().publishingHere)
 
   const go = useCallback((next: Tab, nextSection: Section = 'itinerary') => {
     setPlace({ tab: next, section: nextSection })

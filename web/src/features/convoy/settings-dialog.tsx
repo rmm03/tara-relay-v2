@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, Car, MapPin, RadioTower, RotateCcw, ShieldCheck, WifiOff } from 'lucide-react'
+import { ArrowLeft, Car, MapPin, RadioTower, RotateCcw, Route, ShieldCheck, WifiOff } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Row } from '@/components/ui/card'
@@ -18,7 +18,7 @@ const GAP_CHOICES = [1, 2, 5]
 type Confirm = { title: string; text: string; label: string; action: () => Promise<void> }
 
 export function SettingsDialog({ onClose, gap, onExit }: { onClose: () => void; gap: GapSetting; onExit?: () => void }) {
-  const { session, state, me, open, view, myVehicle } = useTrip()
+  const { session, state, me, open, view, myVehicle, mapboxToken } = useTrip()
   const { active } = useSharing()
   const [confirm, setConfirm] = useState<Confirm | null>(null)
   const { run, pending, error } = useAction()
@@ -47,6 +47,7 @@ export function SettingsDialog({ onClose, gap, onExit }: { onClose: () => void; 
           {GAP_CHOICES.map((km) => <option key={km} value={km}>{km} km</option>)}
         </select>
       } />
+      {mapboxToken && canManageTrip(me) && !ended && <Row icon={Route} title={state.route ? 'Plan route again' : 'Plan route'} detail="Used for arrival times and gaps" onClick={() => open('route')} />}
       <Row icon={ShieldCheck} title="Safety center" onClick={() => open('safety')} />
 
       {session.simulation && <DemoControls simulation={session.simulation} offline={view.connection === 'offline'} />}

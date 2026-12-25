@@ -1,0 +1,63 @@
+# Operations
+
+How to release, watch, back up and recover the hosted app.
+
+## Where things run
+
+| Part | Where |
+| --- | --- |
+| Public site | Vercel project `tara-relay`, https://tara-relay-psi.vercel.app. Every merge to `main` publishes it. |
+| Database, sign-in, photos | Supabase project `tara-relay` (London) |
+| Sign-in email | Custom SMTP, set in Supabase under Authentication → Emails |
+| Map, routes, places | Mapbox, with a public token |
+
+## Release
+
+1. Merge only when all GitHub checks pass.
+2. If the change has a new migration, apply it **before** merging, and only if the live app still works with it. From `web/`, preview it, then apply it:
+
+   ```sh
+   pnpm exec supabase db push --dry-run --remote
+   pnpm exec supabase db push --remote
+   ```
+
+3. Open the site, sign in, open a trip and check the map.
+
+Never run `supabase config push` from `web/`. Its settings are for your computer and would replace the hosted ones. Never edit a migration that has been applied.
+
+## Roll back
+
+- **App:** in Vercel, open Deployments, pick the last good Production deployment and choose Instant Rollback. Then revert the change on `main`, or the next merge brings it back.
+- **Database:** add a new migration that undoes the change. Do not delete migration files.
+
+## Back up and restore
+
+Check in Supabase, under Database → Backups, whether your plan includes automatic backups. The free plan has not included them. To take your own from `web/`:
+
+```sh
+pnpm exec supabase db dump --remote --data-only -s public,private,auth -f backup.sql
+```
+
+This file holds email addresses, chats and possibly live locations. Keep it encrypted, outside the repository, and delete old copies. **It does not include photo files.** Those need a separate copy from Storage.
+
+To restore, create an empty project, apply the migrations, then load the file in one transaction with `psql --single-transaction -v ON_ERROR_STOP=1`. On 2026-12-25 this was rehearsed on a local database: 23 accounts, 17 trips and their records came back with matching counts. It has not been rehearsed on a hosted project.
+
+## Watch
+
+- Supabase → Logs shows sign-in, database and storage errors. Vercel → Logs shows hosting errors.
+- Nothing sends alerts yet. Before inviting many people, add an uptime check on the site address.
+- Do not add tools that record screens, URLs of Mapbox requests or message text. They would collect locations and private chats.
+
+## Data kept
+
+| Data | Kept until |
+| --- | --- |
+| Latest position | Sharing stops or expires. Hidden at once, then deleted from disk by a job every 10 minutes (migration `..700_maintenance`). |
+| Trips, chat, wallet, photos | No automatic deletion |
+| Accounts | Deleted by hand. The app has no delete-account button yet. |
+
+## If something leaks
+
+- **Supabase secret key or database password:** rotate it in Supabase straight away.
+- **SMTP key:** revoke it at the email provider and put a new one in Supabase.
+- **Mapbox token:** it is public by design. Limit it to the site's address, and replace it if usage looks wrong.
