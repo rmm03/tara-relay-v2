@@ -27,6 +27,25 @@ pnpm build:native
 
 The Mapbox token must be a second one without a website restriction, because apps do not send a site address. The settings are baked in, so build again after changing them.
 
+## Test app
+
+To put the Android app on a phone without Android Studio, start the `android-test-app` workflow on GitHub (**Actions → android-test-app → Run workflow**), then download `TaraRelay-test` from the finished run. It uses the real site's data.
+
+It needs these repository secrets. Run the first two in the repository folder:
+
+```bash
+gh secret set GOOGLE_SERVICES_JSON -R rmm03/tara-relay-v2 < ~/Downloads/google-services.json
+```
+
+```bash
+gh secret set -R rmm03/tara-relay-v2 -f web/.env.local
+```
+
+The second copies the Supabase address, publishable key and Mapbox token; `web/.env.local` must point at the hosted project and hold no private keys. `NEXT_PUBLIC_LIVEKIT_URL` is optional and turns on voice.
+
+- **Anyone with a GitHub account can download it for 3 days**, because this repository is public. Everything inside is what a published app would also reveal.
+- Each build is signed with a new test key, so uninstall the old one first.
+
 ## Tests
 
 The `mobile` workflow on GitHub runs for every pull request that changes `web/`:
