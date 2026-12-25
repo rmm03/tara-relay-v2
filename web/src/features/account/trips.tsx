@@ -27,7 +27,7 @@ export function Trips({ account, inviteCode, onOpen, onSignOut }: Props) {
   const [data, setData] = useState<{ name: string | null; trips: TripSummary[] } | null>(null)
   const [error, setError] = useState<AppError | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const [dialog, setDialog] = useState<'create' | 'join' | null>(inviteCode ? 'join' : null)
+  const [dialog, setDialog] = useState<'create' | 'join' | 'delete' | null>(inviteCode ? 'join' : null)
 
   useEffect(() => {
     let current = true
@@ -60,6 +60,8 @@ export function Trips({ account, inviteCode, onOpen, onSignOut }: Props) {
       <Button onClick={() => setDialog('create')}>Create trip</Button>
       <Button variant="soft" onClick={() => setDialog('join')}><QrCode size={18} aria-hidden />Join with code</Button>
       <Button variant="text" onClick={onSignOut}>Sign out</Button>
+      <Button variant="textDanger" onClick={() => setDialog('delete')}>Delete my account</Button>
+      {dialog === 'delete' && <DeleteAccount account={account} onClose={() => setDialog(null)} />}
       {dialog === 'create' && <CreateTrip account={account} onOpen={onOpen} onClose={() => setDialog(null)} />}
       {dialog === 'join' && <JoinTrip account={account} initialCode={inviteCode} onOpen={onOpen} onClose={() => setDialog(null)} />}
     </AccountPage>
@@ -115,6 +117,27 @@ function JoinTrip({ account, initialCode, onOpen, onClose }: { account: Account;
         <Field label="Trip code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} required autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={20} hint="Joining does not share your location." />
         <ErrorText>{error?.message}</ErrorText>
         <Button type="submit" disabled={pending}>{pending ? 'Joining…' : 'Join trip'}</Button>
+      </form>
+    </Sheet>
+  )
+}
+
+/** On success the app signs out and this screen goes away by itself. */
+function DeleteAccount({ account, onClose }: { account: Account; onClose: () => void }) {
+  const [understood, setUnderstood] = useState(false)
+  const { run, pending, error } = useAction()
+  return (
+    <Sheet title="Delete your account?" onClose={() => { if (!pending) onClose() }}>
+      <form className="grid gap-3.5" onSubmit={(e) => { e.preventDefault(); void run(() => account.deleteAccount()) }}>
+        <p><strong>Deleted for good:</strong> your sign-in, name, messages, photos, vehicles and location. Trips with nobody else on them are deleted too.</p>
+        <p><strong>Kept for your group:</strong> shared expenses and payments, shown as “Deleted member”, so nobody’s balance changes. Stops, votes and lists you added also stay.</p>
+        <p>Trips you own pass to an organizer, or to whoever joined first. Settle up before you go: afterwards you cannot see what you owe or are owed.</p>
+        <label className="flex min-h-11 items-center gap-3 font-semibold">
+          <input type="checkbox" className="size-5 shrink-0" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
+          I understand this cannot be undone
+        </label>
+        <ErrorText>{error?.message}</ErrorText>
+        <Button type="submit" variant="danger" disabled={!understood || pending}>{pending ? 'Deleting…' : 'Delete my account'}</Button>
       </form>
     </Sheet>
   )

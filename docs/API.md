@@ -6,6 +6,8 @@ The app calls PostgreSQL functions through Supabase (`POST /rest/v1/rpc/<name>`)
 | --- | --- | --- |
 | `save_profile` | Signed in | Sets your display name |
 | `create_trip` | Signed in | Trip id. Safe to replay with the same `p_request_id`. |
+| `account_files` | Signed in | Photo files to delete before the account |
+| `delete_account` | Signed in | Deletes the caller for good. Refused while any of those files exist. Safe to replay. |
 | `join_trip(code)` | Signed in | `{ tripId }` or `{ error }` |
 | `get_trip_snapshot(trip)` | Member | The whole trip, or null without access |
 | `create_invite`, `revoke_invites` | Organizer | The code, once. A new code cancels the old one. |

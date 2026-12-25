@@ -12,9 +12,19 @@
 | M5 Wallet | Done locally | A check on the hosted site |
 | M6 Memories | Done locally | A check with real phone photos |
 | M7 Voice, push, AI model | Not started | LiveKit, Firebase and OpenAI accounts. Takumi answers four questions without a model. |
-| M8 Hardening | Partly done | Real-device tests, alerting, account deletion, background tracking |
+| M8 Hardening | Partly done | Real-device tests, alerting, background tracking |
 
 "Done locally" means proven against a local Supabase, not a hosted one. **The app is not ready for real trips until the two-phone test passes.**
+
+## 2026-12-25 · M8 account deletion · branch `feat/delete-account`
+
+**Completed.** **My trips → Delete my account** removes the sign-in, name, messages, photos, vehicles and location. Expenses and payments stay as "Deleted member", so nobody's balance changes. Owned trips pass to an organizer, or to whoever joined first. Trips with nobody else on them are deleted.
+
+**Tests.** 7 new database tests, plus a browser test with two people against a local Supabase: photo upload, a lost reply, retry, handover, and an old token that opens nothing.
+
+**Schema.** New `20261225000800_delete_account.sql`. **Not applied to the hosted project.** Apply it before merging, or the button fails. It also lets people see and delete files they uploaded after leaving a trip.
+
+**Known limit.** Names typed by others into messages, stops or expense titles are not changed.
 
 ## 2026-12-25 · M4 and M8 · branch `feat/production-readiness`
 
@@ -29,13 +39,13 @@
 
 **Tests, all passing.** `pnpm test` 141, `pnpm test:e2e` 67, `pnpm test:e2e:live` 7, plus 2 against real Mapbox. New: every screen and the main dialogs pass automated WCAG AA checks in light and dark. A backup was restored to a wiped local database with matching counts. `pnpm audit --prod` found nothing.
 
-**Schema.** New `20261225000700_maintenance.sql` schedules `private.purge_expired_tracking()`. It is **not applied to the hosted project**. The app works without it: expired positions are already unreadable.
+**Schema.** New `20261225000700_maintenance.sql` schedules `private.purge_expired_tracking()`. Applied to the hosted project on 2026-12-25.
 
 **Hosted setup.**
 - The public site, https://tara-relay-psi.vercel.app, runs in **live** mode against the hosted Supabase project `tara-relay`. The owner chose this for the phone test. The sample trip is at `/demo`.
 - Every merge to `main` publishes it. Get the owner's approval before merging.
 - The project is in London (`eu-west-2`). Consider Singapore before inviting real users, because a region cannot be changed later.
-- The first seven migrations are applied. Every table has row-level security and no direct write access, signed-out requests are refused, and the photo bucket is private.
+- The first eight migrations are applied. Every table has row-level security and no direct write access, signed-out requests are refused, and the photo bucket is private.
 - Emailed codes work for new and returning people. Two people joined one trip and each added a vehicle.
 - Not verified there: location sharing, alerts, photos, wallet, realtime and the map.
 

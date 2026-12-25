@@ -11,6 +11,8 @@
 - Find real fuel, food, coffee and repair stops, and nearby hospitals and police.
 - Plan a saved route again. The screen stays on while sharing. A recovery screen after a crash. Home-screen icons.
 
+- Delete your own account. Shared expenses stay, without your name.
+
 ### Changed from the prototype
 - One vote per person, stops with dates, expenses split among chosen people, and settlement that needs confirmation.
 - The sample GCash and Maya QR codes are gone. People record payments made elsewhere.
