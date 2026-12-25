@@ -1,0 +1,38 @@
+name: web
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions: { contents: read }
+concurrency: { group: 'web-${{ github.ref }}', cancel-in-progress: true }
+
+jobs:
+  prototype:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm test
+
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: web } }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: static, run: pnpm lint && pnpm typecheck }
+          - { name: unit-and-database, run: pnpm test }
+          - { name: demo-browser, run: pnpm exec playwright install --with-deps chromium && pnpm test:e2e }
+          - { name: live-browser, run: pnpm exec playwright install --with-deps chromium && pnpm db:start && pnpm test:e2e:live }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 11.29.1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - run: ${{ matrix.run }}
