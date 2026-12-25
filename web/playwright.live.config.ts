@@ -21,6 +21,6 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 12_000 },
   reporter: process.env.CI ? 'github' : 'list',
-  use: { ...devices['Pixel 7'], baseURL: `http://127.0.0.1:${PORT}`, trace: 'retain-on-failure', launchOptions: { args: ['--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] } },
+  use: { ...devices['Pixel 7'], baseURL: `http://127.0.0.1:${PORT}`, trace: 'retain-on-failure', launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] } },
   webServer: { command: `pnpm exec next build && pnpm exec next start -p ${PORT}`, env, url: `http://127.0.0.1:${PORT}`, reuseExistingServer: false, timeout: 120_000 },
 })

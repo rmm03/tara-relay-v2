@@ -19,6 +19,18 @@ const loudness = ({ page }: Person) => page.evaluate(async () => {
   await context.close()
   return peak
 })
+/** Test browsers have no microphone. This one plays a steady tone, so real sound still crosses the voice server. */
+const giveMicrophone = ({ page }: Person) => page.evaluate(() => {
+  navigator.mediaDevices.getUserMedia = async () => {
+    const context = new AudioContext()
+    await context.resume()
+    const output = context.createMediaStreamDestination()
+    const tone = context.createOscillator()
+    tone.connect(output)
+    tone.start()
+    return output.stream
+  }
+})
 const joinRadio = async ({ page, tab }: Person) => {
   await tab('Connect')
   await page.getByRole('button', { name: 'Join radio' }).click()
@@ -36,7 +48,7 @@ test('people hear each other only while someone holds the button, and never afte
   const code = await invite(owner)
   await join(mika, code)
   await join(carlo, code)
-  await Promise.all([owner, mika, carlo].map((p) => p.context.grantPermissions(['microphone'])))
+  await Promise.all([owner, mika, carlo].map(giveMicrophone))
   await Promise.all([owner, mika, carlo].map(joinRadio))
 
   await test.step('holding sends real sound, releasing ends it', async () => {
