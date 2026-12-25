@@ -133,7 +133,7 @@ describe('isolation', () => {
   it('covers every public table with row-level security', async () => {
     const { rows } = await t.db.query<{ relname: string; relrowsecurity: boolean }>(`select relname, relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'`)
     expect(rows.filter((r) => !r.relrowsecurity)).toEqual([])
-    expect(rows.map((r) => r.relname).filter((n) => !tables.includes(n)).sort()).toEqual(['profiles', 'trip_invites'])
+    expect(rows.map((r) => r.relname).filter((n) => !tables.includes(n)).sort()).toEqual(['profiles', 'push_devices', 'trip_invites'])
   })
   it('allows no direct writes, even by the owner', async () => {
     for (const table of tables) {

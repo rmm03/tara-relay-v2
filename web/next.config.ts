@@ -10,6 +10,8 @@ const shared: NextConfig = {
 
 const web: NextConfig = {
   ...shared,
+  // Server routes end in .server.ts, so the phone build leaves them out.
+  pageExtensions: ['server.ts', 'tsx', 'ts'],
   async headers() {
     return [
       {

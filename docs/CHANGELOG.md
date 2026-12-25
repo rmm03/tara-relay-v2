@@ -11,6 +11,7 @@
 - Find real fuel, food, coffee and repair stops, and nearby hospitals and police.
 - Plan a saved route again. The screen stays on while sharing. A recovery screen after a crash. Home-screen icons.
 
+- Alert notifications in the browser while the app is closed.
 - Convoy radio: hold to talk with everyone on the trip. Needs a LiveKit server.
 - Android and iOS apps that keep sharing your location while the phone is locked. Not in the stores yet.
 - Delete your own account. Shared expenses stay, without your name.

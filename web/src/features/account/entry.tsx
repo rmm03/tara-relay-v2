@@ -23,7 +23,7 @@ export function Entry() {
     )
   }
   const { env } = config
-  return env.mode === 'demo' ? <DemoApp /> : <LiveApp url={env.supabaseUrl} publishableKey={env.supabaseKey} mapboxToken={env.mapboxToken ?? null} voiceUrl={env.voiceUrl ?? null} />
+  return env.mode === 'demo' ? <DemoApp /> : <LiveApp url={env.supabaseUrl} publishableKey={env.supabaseKey} mapboxToken={env.mapboxToken ?? null} voiceUrl={env.voiceUrl ?? null} vapidKey={env.vapidKey ?? null} />
 }
 
 export const DemoEntry = () => <DemoApp />

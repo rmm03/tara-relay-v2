@@ -7,6 +7,7 @@ import { TripApp } from '@/features/session/trip-app'
 import { useTripView } from '@/features/session/trip-context'
 import { sharingLocation } from '@/infrastructure/device/location'
 import { clearItinerary } from '@/infrastructure/device/saved-itinerary'
+import { createWebPush, forgetPushDevice } from '@/infrastructure/device/web-push'
 import { createAccount } from '@/infrastructure/supabase/account'
 import { createSupabase } from '@/infrastructure/supabase/client'
 import { nativeFetch } from '@/infrastructure/supabase/native-fetch'
@@ -26,9 +27,11 @@ function takeInviteCode(): string {
   return code
 }
 
-export function LiveApp({ url, publishableKey, mapboxToken, voiceUrl }: { url: string; publishableKey: string; mapboxToken: string | null; voiceUrl: string | null }) {
+export function LiveApp({ url, publishableKey, mapboxToken, voiceUrl, vapidKey }: { url: string; publishableKey: string; mapboxToken: string | null; voiceUrl: string | null; vapidKey: string | null }) {
   const client = useMemo(() => createSupabase(url, publishableKey, IS_NATIVE ? nativeFetch : undefined), [url, publishableKey])
   const account = useMemo(() => createAccount(client), [client])
+  // The phone apps cannot use browser notifications.
+  const push = useMemo(() => (vapidKey && !IS_NATIVE ? createWebPush(client, vapidKey) : null), [client, vapidKey])
   const [userId, setUserId] = useState<Id | null | undefined>(undefined)
   const [tripId, setTripId] = useState<Id | null>(() => localStorage.getItem(LAST_TRIP))
   // `opened` counts links, so opening the same one again shows the dialog again.
@@ -59,17 +62,20 @@ export function LiveApp({ url, publishableKey, mapboxToken, voiceUrl }: { url: s
     localStorage.removeItem(LAST_TRIP)
     setTripId(null)
     void clearItinerary().catch(() => {})
+    // The next person on this phone must not see the last one's alerts.
+    void forgetPushDevice().catch(() => {})
   }), [account])
 
   const signOut = async () => {
     // End sharing first; afterwards this device has no right to.
     if (tripId) await client.rpc('stop_sharing', { p_trip_id: tripId })
+    await push?.disable().catch(() => {})
     await account.signOut()
   }
 
   if (userId === undefined) return <AccountPage title="Opening TaraRelay…" />
   if (userId === null) return <SignIn account={account} invited={Boolean(invite.code)} />
-  if (!tripId || invite.code) return <Trips key={invite.opened} account={account} inviteCode={invite.code} onOpen={openTrip} onSignOut={signOut} />
+  if (!tripId || invite.code) return <Trips key={invite.opened} account={account} push={push} inviteCode={invite.code} onOpen={openTrip} onSignOut={signOut} />
   return <LiveTrip key={tripId} open={() => openLiveSession(client, tripId, sharingLocation, voiceUrl)} mapboxToken={mapboxToken} onExit={() => openTrip(null)} />
 }
 

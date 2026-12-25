@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { defineConfig, devices } from '@playwright/test'
+import { generateVAPIDKeys } from 'web-push'
 
 /**
  * Live mode against a disposable local Supabase (`pnpm db:start`).
@@ -13,7 +15,10 @@ process.env.TEST_SUPABASE_KEY = status.PUBLISHABLE_KEY
 process.env.TEST_MAIL_URL = status.MAILPIT_URL ?? status.INBUCKET_URL
 
 const PORT = 3200
-const env = { NEXT_DIST_DIR: '.next-live', NEXT_PUBLIC_APP_MODE: 'live', NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY ?? '', NEXT_PUBLIC_MAPBOX_TOKEN: process.env.TEST_MAPBOX_TOKEN ?? '', NEXT_PUBLIC_LIVEKIT_URL: process.env.TEST_LIVEKIT_URL ?? '' }
+/** Throwaway keys, new each run. */
+const vapid = generateVAPIDKeys()
+process.env.TEST_PUSH_SECRET ??= randomBytes(24).toString('hex')
+const env = { NEXT_DIST_DIR: '.next-live', NEXT_PUBLIC_APP_MODE: 'live', NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY ?? '', NEXT_PUBLIC_MAPBOX_TOKEN: process.env.TEST_MAPBOX_TOKEN ?? '', NEXT_PUBLIC_LIVEKIT_URL: process.env.TEST_LIVEKIT_URL ?? '', NEXT_PUBLIC_SITE_URL: 'https://example.test', NEXT_PUBLIC_VAPID_PUBLIC_KEY: vapid.publicKey, VAPID_PRIVATE_KEY: vapid.privateKey, PUSH_SECRET: process.env.TEST_PUSH_SECRET }
 
 export default defineConfig({
   testDir: 'tests/e2e/live',

@@ -32,6 +32,7 @@ Leader and sweeper are driving roles on `vehicles` and give no extra access.
 | `..700_maintenance` | None | Cleanup jobs, run by `pg_cron` |
 | `..800_delete_account` | None | A null `trip_members.user_id` means the account was deleted. **Not applied to the hosted project yet.** |
 | `..900_voice` | None | Signs radio passes with keys from Supabase Vault. **Not applied to the hosted project yet.** |
+| `..1000_push` | `push_devices` | Addresses for notifications. Nobody can read them through the API. **Not applied to the hosted project yet.** |
 
 Trip-owned rows use composite foreign keys such as `(trip_id, member_id)`, so a row cannot point into another trip.
 
