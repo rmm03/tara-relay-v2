@@ -63,24 +63,34 @@ test('location keeps reaching the trip while the phone is locked, and stops when
 
   await sh('input keyevent KEYCODE_SLEEP')
   expect(await sh('dumpsys power')).toMatch(/mWakefulness=(Asleep|Dozing)/)
-  // Play services restarts whenever it updates itself. Sharing has to survive that.
   const pid = async (name: string) => (await sh(`pidof ${name}`)).trim()
   const PLAY = 'com.google.android.gms.persistent'
-  const [app, play] = [await pid(APP), await pid(PLAY)]
+  const app = await pid(APP)
   expect(app).not.toBe('')
-  await sh(`su 0 kill -9 ${play}`)
-  await expect.poll(async () => { const now = await pid(PLAY); return now !== '' && now !== play }, { timeout: 30_000 }).toBe(true)
+  // Android closes an app that holds Play services' fonts when Play services restarts. Older WebViews hold them
+  // for up to 30 seconds after opening, which the app cannot change. After that, nothing may hold them.
+  const holdsFonts = async () => /FontsProvider.* s[1-9]/.test(await sh(`dumpsys activity processes ${APP}`))
+  await expect.poll(holdsFonts, { timeout: 60_000, intervals: [2_000] }).toBe(false)
+  let restarts = 0
+  let nextRestart = 0
   const until = Date.now() + LOCKED_MS
   let worst = 0
   while (Date.now() < until) {
     await move()
+    // Play services restarts whenever it updates itself. Sharing has to survive that.
+    if (Date.now() > nextRestart) {
+      await sh(`su 0 kill -9 ${await pid(PLAY)}`)
+      restarts += 1
+      nextRestart = Date.now() + 30_000
+    }
     await new Promise((resolve) => setTimeout(resolve, 3_000))
     const { positions, serverNow } = await snapshot()
-    expect(await pid(APP), 'Android closed the app').toBe(app)
+    if ((await pid(APP)) !== app) throw new Error(`Android closed the app after ${restarts} restarts.\n${await sh(`dumpsys activity exit-info ${APP} | head -20`)}`)
     expect(positions).toHaveLength(1)
     worst = Math.max(worst, serverNow - positions[0]!.receivedAt)
   }
-  console.log(`Oldest position seen while locked: ${Math.round(worst / 1000)} s`)
+  console.log(`Oldest position seen while locked: ${Math.round(worst / 1000)} s, with ${restarts} Play services restarts`)
+  expect(restarts).toBeGreaterThan(8)
   // Others see a position as stale after 30 seconds.
   expect(worst).toBeLessThan(30_000)
   const last = await move()

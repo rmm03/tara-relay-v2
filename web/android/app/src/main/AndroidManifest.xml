@@ -34,8 +34,8 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
 
-        <!-- This optional emoji font comes from Google Play services. Android closes any app holding it when
-             Play services restarts, which stopped location sharing on locked phones. -->
+        <!-- This optional emoji font comes from Google Play services. Android closes an app that is holding it
+             when Play services restarts, which stopped location sharing on locked phones. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
