@@ -1,0 +1,54 @@
+# Builds an Android app to install by hand, connected to the real site. For testing on phones, not for the stores.
+# Secrets: see "Test app" in docs/MOBILE.md.
+name: android-test-app
+on:
+  workflow_dispatch:
+  pull_request: { paths: ['.github/workflows/android-test-app.yml'] }
+
+permissions: { contents: read }
+concurrency: { group: 'android-test-app-${{ github.ref }}', cancel-in-progress: true }
+
+defaults: { run: { working-directory: web } }
+
+jobs:
+  build:
+    # Secrets are not given to forks.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the settings
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          for name in GOOGLE_SERVICES_JSON SUPABASE_URL SUPABASE_KEY; do
+            [ -n "${!name}" ] || { echo "::error::Missing secret for $name. See docs/MOBILE.md."; exit 1; }
+          done
+          case "$SUPABASE_KEY" in sb_secret_*) echo '::error::That is a secret key. Use the publishable key.'; exit 1;; esac
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          jq -e '[.client[].client_info.android_client_info.package_name] | index("com.tararelay.app") != null' android/app/google-services.json > /dev/null \
+            || { echo '::error::google-services.json is not for com.tararelay.app.'; exit 1; }
+      - uses: pnpm/action-setup@v4
+        with: { version: 11.29.1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: pnpm install --frozen-lockfile
+      - name: Build the app
+        env:
+          NEXT_PUBLIC_APP_MODE: live
+          NEXT_PUBLIC_SITE_URL: https://tara-relay-psi.vercel.app
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_MAPBOX_TOKEN: ${{ secrets.NEXT_PUBLIC_MAPBOX_TOKEN }}
+          NEXT_PUBLIC_LIVEKIT_URL: ${{ secrets.NEXT_PUBLIC_LIVEKIT_URL }}
+        run: |
+          pnpm build:native
+          cd android && ./gradlew --no-daemon assembleDebug
+          mv app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/TaraRelay-test.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: TaraRelay-test, path: '${{ runner.temp }}/TaraRelay-test.apk', retention-days: 3, if-no-files-found: error }

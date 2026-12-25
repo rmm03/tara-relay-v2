@@ -11,7 +11,7 @@
 | M4 Planning | Done locally | A check on the hosted site. Tolls are the person's own estimate. |
 | M5 Wallet | Done locally | A check on the hosted site |
 | M6 Memories | Done locally | A check with real phone photos |
-| M7 Voice, push, AI model | Built, switched off | A LiveKit account for voice. Keys for browser notifications. Firebase and Apple keys for notifications in the phone apps, not built. An OpenAI key for the optional AI model, not built: Takumi answers four questions without one. |
+| M7 Voice, push, AI model | On, not yet proven | Voice and notifications on real phones. An Apple key for notifications in the iPhone app, not built. An OpenAI key for the optional AI model, not built: Takumi answers four questions without one. |
 | M8 Hardening | Partly done | Real-device tests, uptime alerts, store accounts and signing for the phone apps |
 
 "Done locally" means proven against a local Supabase, not a hosted one. **The app is not ready for real trips until the two-phone test passes.**
@@ -22,9 +22,9 @@
 
 **Tests.** The database rules, the Firebase request and the app's on, off and failure paths are tested with a stand-in for Firebase. **No real notification has been sent to the Android app.**
 
-**Schema.** `..1100_android_push`. Not applied to the hosted project. Apply it, and publish the site, before anyone uses an app built with Firebase.
+**Schema.** `..1100_android_push`. Applied to the hosted project on 2026-12-26, then the site was published. Voice, browser notifications and Firebase have their keys on the hosted site. None of the three has been tried there by people yet.
 
-**Next task.** Build the app with `google-services.json`, turn notifications on on a real phone, close the app, and send an alert from another account. Accept when it arrives with the sender, alert and trip name.
+**Next task.** Install the app from the `android-test-app` workflow ([MOBILE.md](MOBILE.md)), turn notifications on on a real phone, close the app, and send an alert from another account. Accept when it arrives with the sender, alert and trip name.
 
 ## 2026-12-25 · M7 and M8 · branches `feat/mobile-apps`, `feat/voice`, `feat/push`
 
@@ -35,8 +35,6 @@
 **Schema.** `..850_publish_token`, `..900_voice`, `..1000_push`. All applied to the hosted project on 2026-12-26. Voice and notifications stay off until their keys are set.
 
 **Not verified.** Anything on a real phone: location with battery savers on, iPhone location at all, sound through a phone speaker, and delivery of a notification.
-
-**Merge order.** `feat/delete-account`, `feat/mobile-apps`, `feat/voice`, `feat/push`. Each builds on the one before.
 
 **Next task.** The two-phone test for M2, then install the Android test build on a real phone, share a location, lock it for 30 minutes and watch from another phone. Accept when the position never goes stale while moving.
 
