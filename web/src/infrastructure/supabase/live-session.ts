@@ -21,6 +21,8 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
   let closed = false
   let publisher: { stop: () => void; status: PublisherStatus } | null = null
   let resumeChecked = false
+  /** While waiting to hear from a service started before this page opened. Stops the service too. */
+  let stopLooking: (() => void) | null = null
   let requested = 0
   let applied = 0
   let scheduled: ReturnType<typeof setTimeout> | null = null
@@ -35,6 +37,8 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
   }
 
   function stopPublisher() {
+    stopLooking?.()
+    stopLooking = null
     publisher?.stop()
     publisher = null
   }
@@ -55,7 +59,7 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
       clockOffset = snapshot.serverNow - (sentAt + Date.now()) / 2
       const { state } = snapshot
       set({ state: { ...state, positions: keepNewest(state, view.state) }, connection: 'online', accessLost: false, lastSyncedAt: snapshot.serverNow })
-      void resumeSharing(state)
+      resumeSharing(state)
     } catch (error) {
       if (request >= applied) set({ connection: toAppError(error).code === 'NETWORK' ? 'offline' : view.connection })
       if (!(error instanceof AppError)) throw error
@@ -132,21 +136,20 @@ export function openLiveSession(client: SupabaseClient, tripId: Id, source: Loca
     return { current, events }
   }
 
-  /** The phone may have closed this page while its service kept sharing. Checked once, when the trip opens. */
-  async function resumeSharing(state: TripState) {
+  /** The phone may have closed this page while its service kept sharing. Looked for once, when the trip opens. */
+  function resumeSharing(state: TripState) {
     if (!service || resumeChecked) return
     resumeChecked = true
     const mine = state.vehicles.find((v) => v.driverId === state.meId)
     const active = state.sharing.find((s) => s.vehicleId === mine?.id)
     if (!active || publisher) return
     const { current, events } = newPublisher()
-    const stop = await service.resume(active.id, events).catch(() => null)
-    if (!stop) return
-    if (closed) return stop()
-    if (publisher) return // sharing was started again meanwhile, which replaced the old service run
-    current.stop = stop
-    publisher = current
-    set({})
+    current.stop = service.resume(active.id, events, () => {
+      stopLooking = null
+      publisher = current
+      set({})
+    })
+    stopLooking = current.stop
   }
 
   async function publish(sessionId: Id, reading: LocationReading, seq: number) {

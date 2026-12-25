@@ -15,15 +15,14 @@ interface SharingPlugin {
 }
 
 const plugin = registerPlugin<SharingPlugin>('Sharing')
-const ANSWER_MS = 2_000
 
 export function createAndroidSharing({ url, key }: { url: string; key: string }): SharingService {
   /** Passes on this session's reports until stopped. */
-  function follow(sessionId: Id, { onStatus, onEnded }: PublisherEvents, onFirst?: () => void) {
+  function follow(sessionId: Id, { onStatus, onEnded }: PublisherEvents, onReport?: () => void) {
     let stopped = false
     const listening = plugin.addListener('report', (report) => {
       if (stopped || report.sessionId !== sessionId) return
-      onFirst?.()
+      onReport?.()
       if (report.state === 'ended') {
         unfollow()
         onEnded()
@@ -34,7 +33,7 @@ export function createAndroidSharing({ url, key }: { url: string; key: string })
       stopped = true
       void listening.then((handle) => handle.remove()).catch(() => {})
     }
-    return { listening, unfollow, stop: () => {
+    return { listening, stop: () => {
       if (stopped) return
       unfollow()
       void plugin.stop()
@@ -55,16 +54,16 @@ export function createAndroidSharing({ url, key }: { url: string; key: string })
         stop()
       }
     },
-    async resume(sessionId, events) {
-      let answered: () => void = () => {}
-      const answer = new Promise<true>((resolve) => { answered = () => resolve(true) })
-      const { listening, unfollow, stop } = follow(sessionId, events, answered)
-      await listening
-      await plugin.ask()
-      const running = await Promise.race([answer, new Promise<false>((resolve) => setTimeout(() => resolve(false), ANSWER_MS))])
-      if (running) return stop
-      unfollow()
-      return null
+    resume(sessionId, events, onFound) {
+      let found = false
+      const { listening, stop } = follow(sessionId, events, () => {
+        if (found) return
+        found = true
+        onFound()
+      })
+      // The service also reports after every position, so a lost question only delays the answer.
+      void listening.then(() => plugin.ask()).catch(() => {})
+      return stop
     },
   }
 }
