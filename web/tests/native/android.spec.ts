@@ -63,12 +63,20 @@ test('location keeps reaching the trip while the phone is locked, and stops when
 
   await sh('input keyevent KEYCODE_SLEEP')
   expect(await sh('dumpsys power')).toMatch(/mWakefulness=(Asleep|Dozing)/)
+  // Play services restarts whenever it updates itself. Sharing has to survive that.
+  const pid = async (name: string) => (await sh(`pidof ${name}`)).trim()
+  const PLAY = 'com.google.android.gms.persistent'
+  const [app, play] = [await pid(APP), await pid(PLAY)]
+  expect(app).not.toBe('')
+  await sh(`su 0 kill -9 ${play}`)
+  await expect.poll(async () => { const now = await pid(PLAY); return now !== '' && now !== play }, { timeout: 30_000 }).toBe(true)
   const until = Date.now() + LOCKED_MS
   let worst = 0
   while (Date.now() < until) {
     await move()
     await new Promise((resolve) => setTimeout(resolve, 3_000))
     const { positions, serverNow } = await snapshot()
+    expect(await pid(APP), 'Android closed the app').toBe(app)
     expect(positions).toHaveLength(1)
     worst = Math.max(worst, serverNow - positions[0]!.receivedAt)
   }
