@@ -8,4 +8,6 @@ When asked to start or continue development, inspect the implementation and any 
 
 ## Source included
 
-Read README.md and docs/PROGRESS.md before scaffolding. The editable demo lives in `dist/`. Do not delete it as build output. Run `npm test` for the baseline and `npm run dev` for local testing. The planned framework and backend in the guide are future work.
+Read README.md and docs/PROGRESS.md before scaffolding. The editable demo lives in `dist/`. Do not delete it as build output. Run `npm test` for its baseline.
+
+The production app is in `web/`. Shared engineering rules, layers and test commands are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Read them before changing `web/`, and [docs/DATABASE.md](docs/DATABASE.md) before changing a migration.

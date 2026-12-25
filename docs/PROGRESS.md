@@ -1,6 +1,61 @@
 # TaraRelay development handoff
 
-## Prototype source export · M0 in progress
+## Status
+
+| ID | State | What is missing |
+| --- | --- | --- |
+| M0 Demo and shell | Done | |
+| M1 Identity and membership | Done locally | A hosted Supabase project |
+| M2 Tracking | Built, not complete | The Mapbox map and route planning have never run with a real token. No test on a real phone. |
+| M3 Alerts and offline | Done locally | A hosted Supabase project |
+| M4 Planning | Partly built | Nearby places. Stops, packing, voting and fuel work. |
+| M5 Wallet | Built | Browser tests for custom splits and an excluded passenger. The rules have unit and database tests. |
+| M6 Memories | Demo preview only | Photo storage |
+| M7 Voice, push, AI model | Not started | LiveKit, Firebase and OpenAI accounts. Takumi answers four questions without a model. |
+| M8 Hardening | Not started | |
+
+"Done locally" means proven against a local Supabase, not a hosted one.
+
+## 2026-12-25 · M0 to M3, parts of M4 and M5 · branch `feat/web-app`
+
+**Completed.** The app in `web/`, all migrations, and the documents in this folder. `dist/` is unchanged.
+
+**Tests run on macOS, Node 24, all passing.**
+
+| Command | Result |
+| --- | --- |
+| `npm test` (prototype) | Fixture check and 5 tests |
+| `pnpm lint`, `pnpm typecheck` | Clean |
+| `pnpm test` | 120 tests, 42 of them on the database |
+| `pnpm test:e2e` | 59 tests at 320×600, 360×720, 390×844, 430×932 and 1280×800 |
+| `pnpm test:e2e:live` | 3 tests with up to three separately signed-in people |
+
+The live tests cover joining, outsider access, edit conflicts, settlement, removal while connected, live speeds and gaps, denied permission, acknowledgement, signal loss, a failed offline SOS, stop sharing and end trip.
+
+**Bugs the tests found, now fixed.**
+- Private database helpers could be called by any signed-in user.
+- Two drivers starting to share at the same moment deadlocked.
+- A double-tapped alert could report an error although it was stored.
+- A car label covered SOS on the smallest screen.
+
+**Not verified.**
+- Mapbox drawing, geocoding and directions. Only the response handling is tested, with sample data.
+- Real phones: Android Chrome, iOS Safari, battery, lock screen, large system text. GPS was emulated.
+- A hosted Supabase project, real email delivery, and the GitHub Actions workflow.
+
+**Known limits.**
+- Location updates stop when the phone locks. The sharing screen says so.
+- `private.purge_expired_tracking()` is not scheduled. Expired positions are already unreadable.
+- iOS needs a PNG home-screen icon. Only an SVG exists.
+- The gap-alert distance and fuel inputs reset on reload.
+
+**Configuration.** See `web/.env.example`. Hosted Supabase also needs its own SMTP sender and the sign-in template from `web/supabase/templates/`.
+
+**Rollback.** Nothing is deployed. Demo mode needs no backend.
+
+**Next task: finish M2.** Add a Mapbox public token to `web/.env.local`, plan a route, and check the map on two real phones. Accept when both phones show both cars on the route, each with its own speed, and stopping sharing removes the marker on the other phone.
+
+## Earlier · Prototype source export
 
 - Baseline source is the complete static web app from revision `0b50326`. Treat `dist/` as editable source. Do not clean it or target it with a build that overwrites files.
 - The demo runs on a local HTTP server with no third-party runtime dependencies. No database, provider credentials or migrations are needed for this phase.

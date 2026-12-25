@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+
+/* Design tokens. Components use these names only, so dark mode lives in one place. */
+@theme {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: #315af3;
+  --color-brand-text: var(--brand-text);
+  --color-pale: var(--pale);
+  --color-danger: #d93144;
+  --color-danger-text: var(--danger-text);
+  --color-danger-pale: var(--danger-pale);
+  --color-good: var(--good);
+  --color-good-pale: var(--good-pale);
+  --color-warn: var(--warn);
+  --color-warn-pale: var(--warn-pale);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --shadow-lift: 0 3px 12px #192d4815, 0 1px 3px #192d4812;
+  --shadow-panel: 0 9px 36px #2232531a, 0 1px 5px #1c283816;
+  /* 801px, the point where the prototype moves its tabs into the header. */
+  --breakpoint-wide: 50.0625rem;
+}
+
+:root {
+  color-scheme: light;
+  --page: #f5f7fc;
+  --surface: #ffffff;
+  --sunken: #f1f4fa;
+  --ink: #182037;
+  --muted: #5d687f;
+  --line: #e8ebf2;
+  --brand-text: #254fdf;
+  --pale: #eef3ff;
+  --danger-text: #c42639;
+  --danger-pale: #fff0f2;
+  --good: #087859;
+  --good-pale: #e0f8ed;
+  --warn: #9a5410;
+  --warn-pale: #fff2df;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0e1424;
+    --surface: #182037;
+    --sunken: #222c47;
+    --ink: #eef2fc;
+    --muted: #a5b0c8;
+    --line: #2c3754;
+    --brand-text: #9db4ff;
+    --pale: #253259;
+    --danger-text: #ff929d;
+    --danger-pale: #45222d;
+    --good: #67dcb4;
+    --good-pale: #163d36;
+    --warn: #f6bd7a;
+    --warn-pale: #45331f;
+  }
+}
+
+body { background: var(--page); color: var(--ink); letter-spacing: -0.01em; }
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:not(:disabled) { cursor: pointer; }
+:focus-visible { outline: 3px solid #6986ff; outline-offset: 2px; }
+
+dialog::backdrop { background: #0e1b3e77; }
+dialog[open] { animation: rise 0.16s ease-out; }
+@keyframes rise { from { opacity: 0; translate: 0 8px; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

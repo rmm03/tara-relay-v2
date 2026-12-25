@@ -2,7 +2,29 @@
 
 **Travel together. Stay connected.** This project contains the complete editable web prototype, the mobile screen gallery and a development guide shared by Claude Code and Codex.
 
-## Run it
+## Production app
+
+The new app is in [web/](web/). It needs Node.js 22.22 or newer (24 recommended) and pnpm 11.
+
+```sh
+cd web
+pnpm install
+pnpm dev
+```
+
+Open [localhost:3000](http://localhost:3000). It starts in demo mode with no keys or account.
+
+For real accounts and shared trips on your own computer, start Docker, then:
+
+1. Run `pnpm db:start`. It prints an API URL and a publishable key.
+2. Copy `.env.example` to `.env.local`, set `NEXT_PUBLIC_APP_MODE=live`, and fill in those two values.
+3. Run `pnpm dev`. Sign-in codes arrive at [localhost:54324](http://localhost:54324), not in a real inbox.
+
+A Mapbox public token is optional. Without it the convoy list works, but not the live map.
+
+See [architecture and test commands](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md), [decisions](docs/DECISIONS.md) and [current progress](docs/PROGRESS.md). The rest of this file describes the original prototype.
+
+## Run the prototype
 
 1. Extract the entire ZIP into an empty folder and open that folder in your editor or terminal. The project root contains this README and package.json.
 2. Use Node.js 20 or newer with npm. No package installation, account, API key or build is required for the prototype.

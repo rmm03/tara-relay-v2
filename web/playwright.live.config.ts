@@ -1,0 +1,26 @@
+import { execFileSync } from 'node:child_process'
+import { defineConfig, devices } from '@playwright/test'
+
+/**
+ * Live mode against a disposable local Supabase (`pnpm db:start`).
+ * Refuses any other address, so it cannot touch a real project.
+ */
+const status = JSON.parse(execFileSync('pnpm', ['exec', 'supabase', 'status', '-o', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })) as Record<string, string>
+const url = status.API_URL ?? ''
+if (new URL(url).hostname !== '127.0.0.1') throw new Error('Live tests run only against a local Supabase.')
+process.env.TEST_SUPABASE_URL = url
+process.env.TEST_SUPABASE_KEY = status.PUBLISHABLE_KEY
+process.env.TEST_MAIL_URL = status.MAILPIT_URL ?? status.INBUCKET_URL
+
+const PORT = 3200
+const env = { NEXT_DIST_DIR: '.next-live', NEXT_PUBLIC_APP_MODE: 'live', NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY ?? '', NEXT_PUBLIC_MAPBOX_TOKEN: '' }
+
+export default defineConfig({
+  testDir: 'tests/e2e/live',
+  fullyParallel: true,
+  timeout: 90_000,
+  expect: { timeout: 12_000 },
+  reporter: process.env.CI ? 'github' : 'list',
+  use: { ...devices['Pixel 7'], baseURL: `http://127.0.0.1:${PORT}`, trace: 'retain-on-failure' },
+  webServer: { command: `pnpm exec next build && pnpm exec next start -p ${PORT}`, env, url: `http://127.0.0.1:${PORT}`, reuseExistingServer: false, timeout: 120_000 },
+})
