@@ -8,11 +8,14 @@ import { Button } from '@/components/ui/button'
 import { ErrorText } from '@/components/ui/fields'
 import type { VehicleStatus } from '@/domain/convoy'
 import { canManageTrip } from '@/domain/permissions'
+import type { LatLng } from '@/domain/trip'
 import { useTrip } from '@/features/session/trip-context'
 import { useAction } from '@/hooks/use-action'
 import { planRoute, type RouteProposal } from '@/infrastructure/mapbox/plan-route'
 import { formatDistance, formatDuration } from '@/lib/format'
+import { isWide, placeLabels, type LabelSide } from './label-placement'
 import { MapControls } from './map-controls'
+import { useSize } from './use-size'
 import { VehicleMarker } from './vehicle-marker'
 
 const MANILA: [number, number] = [120.98, 14.6]
@@ -25,6 +28,8 @@ export function LiveMap({ statuses, token }: { statuses: VehicleStatus[]; token:
   const [map, setMap] = useState<mapboxgl.Map | null>(null)
   const [failed, setFailed] = useState(false)
   const [following, setFollowing] = useState(true)
+  const [sides, setSides] = useState<Record<string, LabelSide>>({})
+  const size = useSize(frame)
 
   useEffect(() => {
     const instance = new mapboxgl.Map({ accessToken: token, container: frame.current!, style: 'mapbox://styles/mapbox/streets-v12', center: MANILA, zoom: 8 })
@@ -38,7 +43,10 @@ export function LiveMap({ statuses, token }: { statuses: VehicleStatus[]; token:
   useEffect(() => {
     if (!map || !path) return
     map.addSource('route', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: path.map((p) => [p.lng, p.lat]) } } })
-    map.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#4775ff', 'line-width': 6 } })
+    // Above every road but under the place names. Some symbols, such as one-way arrows, sit below roads.
+    const layers = map.getStyle()?.layers ?? []
+    const aboveRoads = layers[layers.findLastIndex((l) => l.type === 'line') + 1]?.id
+    map.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#4775ff', 'line-width': 6 } }, aboveRoads)
     return () => {
       // The map may already be gone when both effects unmount together.
       if (!map.getStyle()) return
@@ -52,18 +60,35 @@ export function LiveMap({ statuses, token }: { statuses: VehicleStatus[]; token:
   const targets = spots || (path ? [path[0]!, path.at(-1)!].map((p) => `${p.lng},${p.lat}`).join(';') : '')
   useEffect(() => {
     if (!map || !following || !targets) return
+    map.resize() // the canvas may not have caught up with the new size yet
     const bounds = new mapboxgl.LngLatBounds()
     for (const pair of targets.split(';')) bounds.extend(pair.split(',').map(Number) as [number, number])
-    const left = window.innerWidth > 800 ? 440 : 90
-    map.fitBounds(bounds, { padding: { top: 80, bottom: 80, left, right: 90 }, maxZoom: 15, duration: 600 })
-  }, [map, following, targets])
+    map.fitBounds(bounds, { padding: { top: 90, bottom: 90, left: isWide(size) ? 440 : 90, right: 90 }, maxZoom: 15, duration: 600 })
+  }, [map, following, targets, size])
+
+  const cars = JSON.stringify(visible.map((s) => ({ id: s.vehicle.id, name: nameOf(s.vehicle.driverId), isMine: s.vehicle.id === myVehicle?.id, at: s.fix!.location! })))
+  useEffect(() => {
+    if (!map) return
+    const place = () => {
+      const next = placeLabels((JSON.parse(cars) as { id: string; name: string; isMine: boolean; at: LatLng }[]).map(({ at, ...car }) => {
+        const { x, y } = map.project([at.lng, at.lat])
+        return { ...car, x, y }
+      }), size)
+      // The map reports every animation frame; most change nothing.
+      setSides((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
+    }
+    place()
+    map.on('move', place)
+    return () => { map.off('move', place) }
+  }, [map, cars, size])
 
   return (
     <>
-      <div ref={frame} className="absolute inset-0" aria-label="Convoy map" />
+      {/* Mapbox's stylesheet makes its own element position: relative, so a wrapper has to do the filling. */}
+      <div className="absolute inset-0"><div ref={frame} className="size-full" role="region" aria-label="Convoy map" /></div>
       {map && visible.map((status) => (
         <Anchor key={status.vehicle.id} map={map} lng={status.fix!.location!.lng} lat={status.fix!.location!.lat}>
-          <LiveVehicle status={status} name={nameOf(status.vehicle.driverId)} isMine={status.vehicle.id === myVehicle?.id} onSelect={() => open({ vehicle: status.vehicle.id })} />
+          <LiveVehicle status={status} name={nameOf(status.vehicle.driverId)} isMine={status.vehicle.id === myVehicle?.id} labelSide={sides[status.vehicle.id] ?? 'right'} onSelect={() => open({ vehicle: status.vehicle.id })} />
         </Anchor>
       ))}
       {failed && !map && <p role="alert" className="absolute inset-x-4 top-16 rounded-xl bg-surface p-3 text-center text-sm shadow-lift">The map could not load. Speeds and data age still update in the convoy list.</p>}

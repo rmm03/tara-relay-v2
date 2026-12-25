@@ -74,3 +74,9 @@ dialog[open] { animation: rise 0.16s ease-out; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Mapbox's terms require its logo and credits to stay visible. On phones they sit between our corner buttons, above the trip sheet. */
+@media (max-width: 800px) {
+  .mapboxgl-map .mapboxgl-ctrl-bottom-left { bottom: 22px; left: 60px; }
+  .mapboxgl-map .mapboxgl-ctrl-bottom-right { right: 60px; bottom: 22px; }
+}
