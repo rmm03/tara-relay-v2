@@ -20,7 +20,7 @@
 
 **Completed.** Android and iOS apps with location sharing while locked ([MOBILE.md](MOBILE.md)). Convoy radio over LiveKit. Browser notifications for alerts. Setup for the last two is in [OPERATIONS.md](OPERATIONS.md); until then the app says voice is not set up and hides notifications.
 
-**Tests, on GitHub.** The Android app shared a location on Android 14 and 16 emulators, locked for 6.5 minutes while Google Play services restarted 13 times. The oldest position seen was 17 seconds old, and stopping removed it. Earlier builds froze because Android closes an app that is holding fonts from Play services when Play services restarts. The app's emoji font loader held them; it is removed, and the build fails if it returns. Android's own WebView also holds them for up to 30 seconds after opening on the Android 14 emulator, which the app cannot change ([MOBILE.md](MOBILE.md)). The iPhone app was only built and opened in the simulator. Three people on the radio heard real sound only while the button was held, and a removed person heard nothing. Notifications are tested up to the browser's push service.
+**Tests, on GitHub.** The Android app shared a location on Android 14 and 16 emulators, locked for 6.5 minutes while Google Play services restarted 13 times. The oldest position seen was 17 seconds old, and stopping removed it. Earlier builds froze because Android closes an app that is holding fonts from Play services when Play services restarts. The app's emoji font loader held them; it is removed, and the build fails if it returns. **Still open:** Android's own WebView also borrows them. On the Android 14 emulator this closed the app once in the last three test runs, about 70 seconds after opening. Android 16 passed all three. See [MOBILE.md](MOBILE.md) for the lasting fix. The iPhone app was only built and opened in the simulator. Three people on the radio heard real sound only while the button was held, and a removed person heard nothing. Notifications are tested up to the browser's push service.
 
 **Schema, none applied to the hosted project.** `..900_voice`, `..1000_push`. Apply them after `..800_delete_account`, in order, before merging.
 
@@ -28,7 +28,7 @@
 
 **Merge order.** `feat/delete-account`, `feat/mobile-apps`, `feat/voice`, `feat/push`. Each builds on the one before.
 
-**Next task.** The two-phone test for M2, then install the Android test build on a real phone, share a location, lock it for 30 minutes and watch from another phone. Accept when the position never goes stale while moving.
+**Next task.** Send positions from a native Android service in its own process; accept when closing the web part while locked does not stop them. Then the two-phone test for M2, then install the Android test build on a real phone, share a location, lock it for 30 minutes and watch from another phone. Accept when the position never goes stale while moving.
 
 ## 2026-12-25 · M8 account deletion · branch `feat/delete-account`
 

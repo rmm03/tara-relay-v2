@@ -68,7 +68,7 @@ test('location keeps reaching the trip while the phone is locked, and stops when
   const app = await pid(APP)
   expect(app).not.toBe('')
   // Android closes an app that holds Play services' fonts when Play services restarts. Older WebViews hold them
-  // for up to 30 seconds after opening, which the app cannot change. After that, nothing may hold them.
+  // for a while after opening, usually under 30 seconds. A failure after this wait is that known problem (docs/MOBILE.md).
   const holdsFonts = async () => /FontsProvider.* s[1-9]/.test(await sh(`dumpsys activity processes ${APP}`))
   await expect.poll(holdsFonts, { timeout: 60_000, intervals: [2_000] }).toBe(false)
   let restarts = 0
