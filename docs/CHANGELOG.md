@@ -7,6 +7,8 @@
 - Database schema, access policies and operations for Supabase.
 - Unit, database, browser and multi-user tests, plus a GitHub Actions workflow.
 
+- Private trip album, travel timeline and a recap that includes only what you pick.
+
 ### Changed from the prototype
 - One vote per person, stops with dates, expenses split among chosen people, and settlement that needs confirmation.
 - The sample GCash and Maya QR codes are gone. People record payments made elsewhere.

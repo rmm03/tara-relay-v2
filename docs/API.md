@@ -25,6 +25,8 @@ The app calls PostgreSQL functions through Supabase (`POST /rest/v1/rpc/<name>`)
 | `save_expense`, `void_expense` | Author or organizer | Shares must equal the amount |
 | `record_settlement` | Payer | Does not move a balance |
 | `confirm_settlement` | Recipient | Moves the balance |
+| `add_photo` | Uploader | Adds an uploaded file to the album. Safe to replay. |
+| `remove_photo` | Author or organizer | Works only after the file is deleted |
 
 ## Errors
 
@@ -33,6 +35,10 @@ Functions raise a stable code as the message. The client turns it into `AppError
 ## Realtime
 
 Private channel `trip:<id>`, event `changed`, payload `{ table }`. Joining requires current membership.
+
+## Photo files
+
+Upload, download and delete through Supabase Storage, bucket `trip-photos`, with the user's token. JPEG only, up to 5 MB. The app redraws each photo first, which removes location and camera details. The server does not check for them, so any other client must do the same.
 
 ## Mapbox
 

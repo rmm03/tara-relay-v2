@@ -27,6 +27,7 @@ Leader and sweeper are driving roles on `vehicles` and give no extra access.
 | `..300_messages` | `messages`, `acknowledgements` | Client-generated ids |
 | `..400_planning` | `stops`, `packing_items`, `polls`, `poll_options`, `votes` | Revisions detect conflicting edits |
 | `..500_wallet` | `expenses`, `expense_shares`, `settlements`, `private.expense_history` | Centavos. Every replaced version is archived. |
+| `..550_photos` | `photos` | Files are in the private `trip-photos` bucket as `<trip>/<photo>.jpg` |
 | `..600_sync` | None | Snapshot function and realtime hints |
 
 Trip-owned rows use composite foreign keys such as `(trip_id, member_id)`, so a row cannot point into another trip.
@@ -38,4 +39,5 @@ Trip-owned rows use composite foreign keys such as `(trip_id, member_id)`, so a 
 - **Retries.** Creates use client ids. Edits store `last_request_id`, so replaying a saved edit succeeds instead of reporting a conflict.
 - **`join_trip` returns its error** instead of raising it. Raising would roll back the failed-attempt row used for rate limiting (8 failures in 10 minutes).
 - **New functions need an explicit grant.** Default execute rights are revoked, both globally and for `public`.
+- **Photos are checked on every read.** A file is visible to current members once it is in the album, and to its uploader before that. Do not create signed links: they keep working after someone is removed. The client deletes the file first, and `remove_photo` refuses while it still exists.
 - **PostGIS is not enabled.** Nothing needs a spatial query yet. Add it with nearby-place search.

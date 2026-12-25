@@ -9,12 +9,31 @@
 | M2 Tracking | Works with real Mapbox and emulated GPS, not complete | A test on two real phones, which needs an HTTPS address |
 | M3 Alerts and offline | Done locally | A hosted Supabase project |
 | M4 Planning | Partly built | Nearby places. Stops, packing, voting and fuel work. |
-| M5 Wallet | Built | Browser tests for custom splits and an excluded passenger. The rules have unit and database tests. |
-| M6 Memories | Demo preview only | Photo storage |
+| M5 Wallet | Done locally | A hosted Supabase project |
+| M6 Memories | Done locally | A hosted Supabase project, and a check with real phone photos |
 | M7 Voice, push, AI model | Not started | LiveKit, Firebase and OpenAI accounts. Takumi answers four questions without a model. |
 | M8 Hardening | Not started | |
 
 "Done locally" means proven against a local Supabase, not a hosted one.
+
+## 2026-12-25 · M5 and M6 · branch `feat/memories`
+
+**Completed.**
+- Wallet: live browser tests for custom splits, an excluded passenger, a lost reply, edits and a departed member. They found no bugs in the app.
+- Memories: private trip album, optional captions and places, a timeline of visited stops and photos, and a recap. The recap starts with only the trip's plan and vehicle count. People pick the stops, total and their own photos, see a preview, then share from their phone or copy the text.
+
+**Tests, all passing.** `pnpm test` 135 (50 on the database), `pnpm test:e2e` 60, `pnpm test:e2e:live` 7. The album test checks the stored file: location data is gone, outsiders and public links are refused, and removing a member or a photo ends access at once.
+
+**Schema.** New `20261225000550_photos.sql`, and `..600_sync.sql` now includes photos. Nothing hosted uses these yet, so the existing file was edited. If you have a local database, run `pnpm exec supabase db reset`. This deletes its local test data.
+
+**Not verified.** Real phone photos, including iPhone HEIC files, and the phone's own share menu. A photo the browser cannot read is refused with a message.
+
+**Known limits.**
+- Someone who leaves keeps their photos in the album. An organizer can remove them.
+- An upload that is never finished stays in storage, visible only to its uploader. Nothing cleans these up yet. They count toward the limit of 200 per person per trip.
+- The timeline shows when a stop was planned, because actual visit times are not recorded.
+
+**Next task.** Finish M2 on two phones (see below), which needs hosted Supabase and an HTTPS preview. M4's nearby places can be built without them, using the Mapbox token.
 
 ## 2026-12-25 · M2 live map · branch `feat/live-map`
 
@@ -31,7 +50,7 @@
 
 **Known limit.** A saved route cannot be planned again from the app.
 
-**Next task: finish M2 on two phones.** Browsers share location only over HTTPS, so this needs a hosted Supabase project and an HTTPS preview of the app. Accept when both phones show both cars on the route, each with its own speed, and stopping sharing removes the marker on the other phone. Without those, take the M5 browser tests, then M6.
+**Next task: finish M2 on two phones.** Browsers share location only over HTTPS, so this needs a hosted Supabase project and an HTTPS preview of the app. Accept when both phones show both cars on the route, each with its own speed, and stopping sharing removes the marker on the other phone.
 
 ## 2026-12-25 · M0 to M3, parts of M4 and M5 · branch `feat/web-app`
 
