@@ -14,7 +14,7 @@ test('location keeps reaching the trip while the phone is locked, and stops when
   const sh = async (command: string) => (await device.shell(command)).toString()
   for (const permission of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS']) await sh(`pm grant ${APP} android.permission.${permission}`)
   await sh(`am start -n ${APP}/.MainActivity`)
-  const page = await (await device.webView({ pkg: APP })).page()
+  let page = await (await device.webView({ pkg: APP })).page()
   const shot = async (name: string) => { await device.screenshot({ path: info.outputPath(`${name}.png`) }) }
   const button = (name: string | RegExp) => page.getByRole('button', { name })
 
@@ -65,12 +65,14 @@ test('location keeps reaching the trip while the phone is locked, and stops when
   expect(await sh('dumpsys power')).toMatch(/mWakefulness=(Asleep|Dozing)/)
   const pid = async (name: string) => (await sh(`pidof ${name}`)).trim()
   const PLAY = 'com.google.android.gms.persistent'
-  const app = await pid(APP)
-  expect(app).not.toBe('')
-  // Android closes an app that holds Play services' fonts when Play services restarts. Older WebViews hold them
-  // for a while after opening, usually under 30 seconds. A failure after this wait is that known problem (docs/MOBILE.md).
-  const holdsFonts = async () => /FontsProvider.* s[1-9]/.test(await sh(`dumpsys activity processes ${APP}`))
-  await expect.poll(holdsFonts, { timeout: 60_000, intervals: [2_000] }).toBe(false)
+  const SERVICE = `${APP}:sharing`
+  const service = await pid(SERVICE)
+  expect(service).not.toBe('')
+  // Android closes the page's process for its own reasons, such as Play services restarting. Sharing must not notice.
+  const closed = await pid(APP)
+  expect(closed).not.toBe('')
+  await sh(`su 0 kill -9 ${closed}`)
+  await expect.poll(() => pid(APP)).not.toBe(closed)
   let restarts = 0
   let nextRestart = 0
   const until = Date.now() + LOCKED_MS
@@ -85,7 +87,7 @@ test('location keeps reaching the trip while the phone is locked, and stops when
     }
     await new Promise((resolve) => setTimeout(resolve, 3_000))
     const { positions, serverNow } = await snapshot()
-    if ((await pid(APP)) !== app) throw new Error(`Android closed the app after ${restarts} restarts.\n${await sh(`dumpsys activity exit-info ${APP} | head -20`)}`)
+    expect(await pid(SERVICE), 'Android closed the sharing service').toBe(service)
     expect(positions).toHaveLength(1)
     worst = Math.max(worst, serverNow - positions[0]!.receivedAt)
   }
@@ -102,8 +104,15 @@ test('location keeps reaching the trip while the phone is locked, and stops when
   await new Promise((resolve) => setTimeout(resolve, 1_500))
   await shot('notification')
   await sh('cmd statusbar collapse')
+
+  // Opening the app again finds the service still sharing, and can stop it.
+  await sh(`am start -n ${APP}/.MainActivity`)
+  page = await (await device.webView({ pkg: APP })).page()
   await button('Trip settings').click()
   await button(/Location sharing/).click()
+  await expect(button('Stop sharing')).toBeVisible()
+  await expect(page.getByText('This device is not sending updates')).toBeHidden()
+  await shot('reconnected')
   await button('Stop sharing').click()
   await expect.poll(async () => (await snapshot()).positions).toEqual([])
   await expect.poll(() => sh(`dumpsys activity services ${APP}`)).not.toContain('isForeground=true')

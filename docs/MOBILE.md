@@ -7,8 +7,10 @@ Both apps hold a bundled copy of the web app, wrapped with [Capacitor](https://c
 | | Web | Phone apps |
 | --- | --- | --- |
 | Location sharing | Pauses when the screen locks | Continues while locked. Stops if the app is closed. |
-| Sending positions | Browser | The phone's own network code, because Android slows web pages after 5 minutes in the background |
+| Sending positions | Browser | Android: `SharingService`, in its own process. iPhone: the page, through the phone's own network code. |
 | Invite links | This site | `NEXT_PUBLIC_SITE_URL`, which opens the website. In the app, type the code instead. |
+
+On Android the page asks for permission and starts `SharingService.java`. The service holds a token from `create_publish_token` that can publish for that one sharing session, never the person's sign-in. It stops when the server says sharing ended, at the chosen time, or when the app is swiped away. Reopening the app reconnects to it. Keep its intervals the same as `DEFAULT_TRACKING_POLICY`. **The Android app needs migration `20261225000850_publish_token.sql`; the website and iPhone app do not.**
 
 `NEXT_PUBLIC_NATIVE=1` selects this build. `pnpm build:native` sets it.
 
@@ -29,10 +31,10 @@ The Mapbox token must be a second one without a website restriction, because app
 
 The `mobile` workflow on GitHub runs for every pull request that changes `web/`:
 
-- **Android:** builds the app, signs in on Android 14 and 16 emulators, shares a location, locks the phone for 6.5 minutes while Google Play services restarts every 30 seconds, and checks that positions never go stale. Then it stops sharing and checks that the position is gone.
+- **Android:** builds the app, signs in on Android 14 and 16 emulators, shares a location, locks the phone and closes the app's page process. For 6.5 minutes Google Play services restarts every 30 seconds, and positions must never go stale. Then it reopens the app, stops sharing and checks that the position is gone.
 - **iPhone:** builds the app, opens the demo on a simulator and takes a screenshot. It does not test location.
 
-Known limit: Android's built-in browser (WebView) borrows fonts from Google Play services when the app opens. On the Android 14 emulator, with its 2023 WebView, Android can close the app if Play services restarts while it holds them. That is usually only in the first 30 seconds, but it happened once about 70 seconds after opening, so the Android 14 test fails now and then. Sharing then stops until the app is opened again, and the others see the position go stale. A blank page holds them too, so changing our pages will not help. The lasting fix is to send positions from a native Android service in its own process, which keeps going if the web part closes. The Android 15 and 16 emulators did not do this.
+Why the service exists: Android can close the page's process when Google Play services restarts, because Android's built-in browser (WebView) borrows fonts from Play services. It happened on the Android 14 emulator, even with a blank page. The page then stays closed until someone opens the app, but positions keep going.
 
 An emulator is not a phone. Battery savers on some Android brands close background apps. Test on real phones before relying on this.
 

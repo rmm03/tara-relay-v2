@@ -5,7 +5,7 @@ import type { TripSession } from '@/application/trip-session'
 import type { Id } from '@/domain/trip'
 import { TripApp } from '@/features/session/trip-app'
 import { useTripView } from '@/features/session/trip-context'
-import { sharingLocation } from '@/infrastructure/device/location'
+import { createSharingService, sharingLocation } from '@/infrastructure/device/location'
 import { clearItinerary } from '@/infrastructure/device/saved-itinerary'
 import { createWebPush, forgetPushDevice } from '@/infrastructure/device/web-push'
 import { createAccount } from '@/infrastructure/supabase/account'
@@ -29,6 +29,7 @@ function takeInviteCode(): string {
 
 export function LiveApp({ url, publishableKey, mapboxToken, voiceUrl, vapidKey }: { url: string; publishableKey: string; mapboxToken: string | null; voiceUrl: string | null; vapidKey: string | null }) {
   const client = useMemo(() => createSupabase(url, publishableKey, IS_NATIVE ? nativeFetch : undefined), [url, publishableKey])
+  const service = useMemo(() => createSharingService({ url, key: publishableKey }), [url, publishableKey])
   const account = useMemo(() => createAccount(client), [client])
   // The phone apps cannot use browser notifications.
   const push = useMemo(() => (vapidKey && !IS_NATIVE ? createWebPush(client, vapidKey) : null), [client, vapidKey])
@@ -76,7 +77,7 @@ export function LiveApp({ url, publishableKey, mapboxToken, voiceUrl, vapidKey }
   if (userId === undefined) return <AccountPage title="Opening TaraRelay…" />
   if (userId === null) return <SignIn account={account} invited={Boolean(invite.code)} />
   if (!tripId || invite.code) return <Trips key={invite.opened} account={account} push={push} inviteCode={invite.code} onOpen={openTrip} onSignOut={signOut} />
-  return <LiveTrip key={tripId} open={() => openLiveSession(client, tripId, sharingLocation, voiceUrl)} mapboxToken={mapboxToken} onExit={() => openTrip(null)} />
+  return <LiveTrip key={tripId} open={() => openLiveSession(client, tripId, sharingLocation, service, voiceUrl)} mapboxToken={mapboxToken} onExit={() => openTrip(null)} />
 }
 
 function LiveTrip({ open, mapboxToken, onExit }: { open: () => TripSession; mapboxToken: string | null; onExit: () => void }) {

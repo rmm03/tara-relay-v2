@@ -19,6 +19,8 @@ The app calls PostgreSQL functions through Supabase (`POST /rest/v1/rpc/<name>`)
 | `set_convoy_role`, `set_route` | Organizer | |
 | `start_sharing(hours)` | Member with a vehicle | New session `{ id, vehicleId, expiresAt }`, 1 to 24 hours |
 | `publish_position` | Session's driver | Latest accepted sequence. Late and repeated samples are ignored. |
+| `create_publish_token(session)` | Session's driver | A token for the Android service, shown once. A new one replaces it. |
+| `publish_with_token` | Anyone holding the token, with no sign-in | As `publish_position`, for that session only. Takes the reading's age, not its time. Fails once sharing ends. |
 | `stop_sharing` | Member | Clears your marker |
 | `voice_token` | Member, trip not ended | A LiveKit pass for the trip's current radio room, valid 5 minutes to connect |
 | `save_push_device`, `remove_push_device` | Signed in | Your own device only, ten at most |
