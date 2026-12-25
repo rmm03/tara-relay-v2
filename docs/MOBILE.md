@@ -29,8 +29,10 @@ The Mapbox token must be a second one without a website restriction, because app
 
 The `mobile` workflow on GitHub runs for every pull request that changes `web/`:
 
-- **Android:** builds the app, signs in on an emulator, shares a location, locks the phone, restarts Google Play services, then waits 6.5 minutes and checks that positions never go stale. Then it stops sharing and checks that the position is gone.
+- **Android:** builds the app, signs in on Android 14 and 16 emulators, shares a location, locks the phone for 6.5 minutes while Google Play services restarts every 30 seconds, and checks that positions never go stale. Then it stops sharing and checks that the position is gone.
 - **iPhone:** builds the app, opens the demo on a simulator and takes a screenshot. It does not test location.
+
+Known limit: Android's built-in browser (WebView) borrows fonts from Google Play services when the app opens. On the Android 14 emulator, with its 2023 WebView, Android closes the app if Play services restarts within about 30 seconds of opening it. Sharing then stops until the app is opened again, and the others see the position go stale. A blank page does the same, so the app cannot prevent it. The Android 15 and 16 emulators did not do this.
 
 An emulator is not a phone. Battery savers on some Android brands close background apps. Test on real phones before relying on this.
 

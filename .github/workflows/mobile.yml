@@ -12,6 +12,7 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { api: [34, 36] } }
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -27,7 +28,7 @@ jobs:
           eval "$(pnpm exec supabase status -o env 2>/dev/null | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
           NEXT_PUBLIC_APP_MODE=live NEXT_PUBLIC_SUPABASE_URL="$API_URL" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY" pnpm build:native
           cd android && ./gradlew --no-daemon assembleDebug assembleRelease
-          # Loading this font lets Android close the app whenever Google Play services restarts.
+          # Loading this font can let Android close the app when Google Play services restarts.
           manifests=$(find app/build/intermediates/merged_manifests -name AndroidManifest.xml)
           grep -q com.tararelay.app $manifests
           if grep -l EmojiCompatInitializer $manifests; then exit 1; fi
@@ -38,7 +39,7 @@ jobs:
       - name: Share a location with the phone locked
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_7
@@ -50,7 +51,7 @@ jobs:
             pnpm exec playwright test --config playwright.native.config.ts
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: android, path: 'web/test-results/**/*.png', if-no-files-found: ignore }
+        with: { name: 'android-${{ matrix.api }}', path: 'web/test-results/**/*.png', if-no-files-found: ignore }
 
   ios:
     runs-on: macos-latest
