@@ -22,7 +22,7 @@
 
 **Tests, on GitHub.** The Android app shared a location on Android 14 and 16 emulators, locked for 6.5 minutes with the app's page closed on purpose and Google Play services restarted 13 times. The oldest position seen was 16 seconds old. The reopened app found the service still sharing and stopped it. The iPhone app was only built and opened in the simulator. Three people on the radio heard real sound only while the button was held, and a removed person heard nothing. Notifications are tested up to the browser's push service.
 
-**Schema, none applied to the hosted project.** `..900_voice`, `..1000_push`. Apply them in order when setting up voice and notifications; both stay off until then. `..850_publish_token`, which the Android app needs, was applied on 2026-12-26.
+**Schema.** `..850_publish_token`, `..900_voice`, `..1000_push`. All applied to the hosted project on 2026-12-26. Voice and notifications stay off until their keys are set.
 
 **Not verified.** Anything on a real phone: location with battery savers on, iPhone location at all, sound through a phone speaker, and delivery of a notification.
 
