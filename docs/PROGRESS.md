@@ -12,9 +12,17 @@
 | M5 Wallet | Done locally | A check on the hosted site |
 | M6 Memories | Done locally | A check with real phone photos |
 | M7 Voice, push, AI model | Voice and notifications work | An Apple key for notifications in the iPhone app, not built. An OpenAI key for the optional AI model, not built: Takumi answers four questions without one. |
-| M8 Hardening | Partly done | Database backups (none exist), uptime alerts, more phone brands, iPhone tests, store accounts and signing for the phone apps |
+| M8 Hardening | Partly done | Database backups (none exist), more phone brands, iPhone tests, store accounts and signing for the phone apps |
 
 "Done locally" means proven against a local Supabase, not a hosted one. **Before real trips: set up backups, publish the privacy page, and try a short trip with two drivers.**
+
+## 2026-12-28 · M8 site check · branch `feat/site-check`
+
+**Completed.** A GitHub workflow checks the live website, notification settings, sign-in and database, and fails when one stops answering. No schema change.
+
+**Tests.** Its script passed against the live site, and failed as it should with the site unreachable, the wrong page, the database unreachable, and a test alert.
+
+**Not verified.** That GitHub's email arrives. Run the workflow with **Fail on purpose** after merging.
 
 ## 2026-12-28 · M2 and M7 phone test · hosted site
 
@@ -29,7 +37,7 @@
 
 **Found.** `supabase backups list` shows no backups of the hosted database, and point-in-time recovery is off.
 
-**Next task.** Set up backups. Accept when a backup of the hosted database exists and has been restored into an empty project with matching counts.
+**Next task.** Try a trip with two drivers sharing at once. Backups and the privacy page are put off by the owner's choice on 2026-12-28; both come before inviting real people. For backups, accept when a backup of the hosted database exists and has been restored into an empty project with matching counts.
 
 ## 2026-12-26 · M7 Android notifications · branch `feat/android-push`
 
