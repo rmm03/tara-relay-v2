@@ -18,6 +18,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   })
 
+  test(`the privacy page meets WCAG AA checks and fits a phone in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.goto('/privacy')
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    expect(await problems(page)).toEqual([])
+  })
+
   test(`dialogs meet WCAG AA checks in ${colorScheme} mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
     const check = async (name: string) => { await expect(page.getByRole('dialog')).toBeVisible(); expect.soft(await problems(page), name).toEqual([]) }

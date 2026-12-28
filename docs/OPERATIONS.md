@@ -56,6 +56,8 @@ To restore, create an empty project, apply the migrations, then load the file in
 | Trips, chat, wallet, photos | No automatic deletion |
 | Accounts | The person deletes theirs under **My trips** (needs migration `..800_delete_account`). Shared expenses stay without the name. Backups made earlier still hold the person's data until you delete them. |
 
+The public privacy page (`web/src/app/privacy/page.tsx`) says the same. Change both together. Its operator, contact address and date are in `web/src/config/legal.ts`; until all three are set the page is marked as a draft.
+
 ## If something leaks
 
 - **Supabase secret key or database password:** rotate it in Supabase straight away.

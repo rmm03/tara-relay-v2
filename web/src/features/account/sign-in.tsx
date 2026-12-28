@@ -34,6 +34,7 @@ export function SignIn({ account, invited }: { account: Account; invited: boolea
         <ErrorText>{error?.message}</ErrorText>
         <Button type="submit" disabled={pending}>{pending ? 'Sending…' : 'Email me a code'}</Button>
         <a href={pagePath('/demo')} className="flex min-h-11 items-center justify-center font-semibold text-brand-text">Try the demo without signing in</a>
+        <a href={pagePath('/privacy')} className="flex min-h-11 items-center justify-center text-sm text-muted underline">Privacy</a>
       </form>
     </AccountPage>
   )

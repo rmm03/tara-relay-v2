@@ -67,6 +67,7 @@ export function Trips({ account, push, inviteCode, onOpen, onSignOut }: Props) {
       {push && <PushCard push={push} />}
       <Button variant="text" onClick={onSignOut}>Sign out</Button>
       <Button variant="textDanger" onClick={() => setDialog('delete')}>Delete my account</Button>
+      <a href={pagePath('/privacy')} className="flex min-h-11 items-center justify-center text-sm text-muted underline">Privacy</a>
       {dialog === 'delete' && <DeleteAccount account={account} onClose={() => setDialog(null)} />}
       {dialog === 'create' && <CreateTrip account={account} onOpen={onOpen} onClose={() => setDialog(null)} />}
       {dialog === 'join' && <JoinTrip account={account} initialCode={inviteCode} onOpen={onOpen} onClose={() => setDialog(null)} />}
