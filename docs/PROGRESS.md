@@ -6,15 +6,30 @@
 | --- | --- | --- |
 | M0 Demo and shell | Done | |
 | M1 Identity and membership | Done | Sign-in, joining and vehicles work on the hosted site. Removal, roles and end trip are proven locally. |
-| M2 Tracking | Not complete | The two-phone test |
-| M3 Alerts and offline | Done locally | A check on the hosted site |
+| M2 Tracking | Works on a real Android phone | Two drivers sharing at once on the hosted site. Any iPhone. |
+| M3 Alerts and offline | Done locally | Alerts and acknowledgement work on the hosted site. SOS and the offline itinerary still need a check there. |
 | M4 Planning | Done locally | A check on the hosted site. Tolls are the person's own estimate. |
 | M5 Wallet | Done locally | A check on the hosted site |
 | M6 Memories | Done locally | A check with real phone photos |
-| M7 Voice, push, AI model | On, not yet proven | Voice and notifications on real phones. An Apple key for notifications in the iPhone app, not built. An OpenAI key for the optional AI model, not built: Takumi answers four questions without one. |
-| M8 Hardening | Partly done | Real-device tests, uptime alerts, store accounts and signing for the phone apps |
+| M7 Voice, push, AI model | Voice and notifications work | An Apple key for notifications in the iPhone app, not built. An OpenAI key for the optional AI model, not built: Takumi answers four questions without one. |
+| M8 Hardening | Partly done | Database backups (none exist), uptime alerts, more phone brands, iPhone tests, store accounts and signing for the phone apps |
 
-"Done locally" means proven against a local Supabase, not a hosted one. **The app is not ready for real trips until the two-phone test passes.**
+"Done locally" means proven against a local Supabase, not a hosted one. **Before real trips: set up backups, publish the privacy page, and try a short trip with two drivers.**
+
+## 2026-12-28 · M2 and M7 phone test · hosted site
+
+**Reported by the project owner, who ran the steps by hand.** All passed, with the Android test app on one phone and a browser on a second account:
+- Location kept updating with the phone locked, for 10 minutes at home and on a 30-minute drive. Stopping removed the car from the other screen.
+- An alert reached the locked phone with the app closed, and the acknowledgement came back. Browser notifications worked too.
+- Voice worked in both directions.
+
+**Not recorded.** Phone model, Android version, battery use and exact position ages. One phone does not cover other brands' battery savers.
+
+**Not covered.** Two drivers sharing at once, iPhone, SOS, and wallet, planning and photos on the hosted site.
+
+**Found.** `supabase backups list` shows no backups of the hosted database, and point-in-time recovery is off.
+
+**Next task.** Set up backups. Accept when a backup of the hosted database exists and has been restored into an empty project with matching counts.
 
 ## 2026-12-26 · M7 Android notifications · branch `feat/android-push`
 
