@@ -1,0 +1,50 @@
+# Checks the live site four times an hour. When a run fails, GitHub emails the person who last changed the schedule.
+# See "Watch" in docs/OPERATIONS.md.
+name: site-check
+on:
+  # Off the hour, when GitHub is less busy.
+  schedule: [{ cron: '7,22,37,52 * * * *' }]
+  workflow_dispatch:
+    inputs:
+      test_alert: { description: 'Fail on purpose, to test the email', type: boolean, default: false }
+  pull_request: { paths: ['.github/workflows/site-check.yml'] }
+
+permissions: {}
+concurrency: { group: 'site-check-${{ github.ref }}' }
+
+jobs:
+  check:
+    # Secrets are not given to forks.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the site, sign-in and database
+        env:
+          SITE: https://tara-relay-psi.vercel.app
+          API: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          TEST_ALERT: ${{ inputs.test_alert }}
+          WAIT: 30
+        run: |
+          # check <name> <expected status> <expected text> <curl arguments>. Three tries, so a short blip sends nothing.
+          check() {
+            local name=$1 status=$2 text=$3 answer code try; shift 3
+            for try in 1 2 3; do
+              [ "$try" = 1 ] || sleep "$WAIT"
+              answer=$(curl -sS --max-time 20 -w '\n%{http_code}' "$@" 2>/dev/null) || true
+              code=${answer##*$'\n'}
+              if [ "$code" = "$status" ] && [[ "$answer" == *"$text"* ]]; then echo "OK    $name"; return 0; fi
+            done
+            echo "::error::$name is not working (status $code; expected $status containing \"$text\")"
+            return 1
+          }
+          failed=0
+          check 'Website' 200 'TaraRelay' "$SITE/" || failed=1
+          # Refused without the secret. 503 would mean the settings are missing.
+          check 'Notifications' 401 'unauthorized' -X POST "$SITE/api/push" || failed=1
+          check 'Sign-in' 200 'GoTrue' -H "apikey: $KEY" "$API/auth/v1/health" || failed=1
+          # 42501 is the database itself refusing a stranger. It proves that it is up and still private.
+          check 'Database' 401 '42501' -H "apikey: $KEY" "$API/rest/v1/trips?select=id&limit=1" || failed=1
+          if [ "$TEST_ALERT" = true ]; then echo '::error::Test alert. Nothing is wrong.'; failed=1; fi
+          exit "$failed"

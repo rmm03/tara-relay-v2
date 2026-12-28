@@ -45,7 +45,10 @@ To restore, create an empty project, apply the migrations, then load the file in
 ## Watch
 
 - Supabase → Logs shows sign-in, database and storage errors. Vercel → Logs shows hosting errors.
-- Nothing sends alerts yet. Before inviting many people, add an uptime check on the site address.
+- The `site-check` workflow checks the website, notification settings, sign-in service and database four times an hour. GitHub emails the person who last changed its schedule when a run fails, and again for each failed run until it is fixed. To test the email: **Actions → site-check → Run workflow**, tick **Fail on purpose**.
+  - It starts once it is on `main`. GitHub can start runs late, and turns the schedule off after 60 days without activity in a public repository. **Actions → site-check** then has a button to turn it on again.
+  - It does not check that codes arrive by email, maps, voice, or delivery of a notification.
+  - If the site address changes, change it there too.
 - Do not add tools that record screens, URLs of Mapbox requests or message text. They would collect locations and private chats.
 
 ## Data kept

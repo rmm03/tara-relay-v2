@@ -6,6 +6,7 @@
 - Production web app in `web/`: demo trip, sign-in, trips, invitations, roles, location sharing, chat, alerts, SOS to the group, itinerary, packing, voting, shared wallet, offline itinerary, dark mode.
 - Database schema, access policies and operations for Supabase.
 - Unit, database, browser and multi-user tests, plus a GitHub Actions workflow.
+- A check of the live site and database four times an hour.
 
 - Private trip album, travel timeline and a recap that includes only what you pick.
 - Find real fuel, food, coffee and repair stops, and nearby hospitals and police.
